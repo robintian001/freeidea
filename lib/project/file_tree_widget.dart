@@ -1,0 +1,223 @@
+// 递归文件树渲染。
+//
+// 结构：
+// - [FileTreeWidget] 顶层入口，绑定项目根
+// - [_DirNode] 一个目录：watch fileTreeProvider(path) 拉子项；watch dirExpandedProvider(path) 决定是否渲染子
+// - [_FileNodeRow] 一个文件：点击写入 selectedFileProvider
+//
+// 每层缩进 [indentPerLevel] 像素，M1 简单实现（不做虚拟化），
+// 大项目场景留给 M4 换 SliverList + 平坦化模型。
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:freeidea/services/project_service.dart';
+
+import 'file_node.dart';
+
+class FileTreeWidget extends ConsumerWidget {
+  /// 根路径；默认取 [projectRootProvider]。
+  final String? rootOverride;
+  final double indentPerLevel;
+
+  const FileTreeWidget({
+    super.key,
+    this.rootOverride,
+    this.indentPerLevel = 14,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String root = rootOverride ?? ref.watch(projectRootProvider);
+    // 顶层直接把根当成一个已展开目录渲染，避免显示 "freeidea" 头一层。
+    return _DirChildren(
+      path: root,
+      depth: 0,
+      indentPerLevel: indentPerLevel,
+    );
+  }
+}
+
+class _DirChildren extends ConsumerWidget {
+  final String path;
+  final int depth;
+  final double indentPerLevel;
+
+  const _DirChildren({
+    required this.path,
+    required this.depth,
+    required this.indentPerLevel,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncNodes = ref.watch(fileTreeProvider(path));
+    return asyncNodes.when(
+      loading: () => Padding(
+        padding: EdgeInsets.only(left: 24 + depth * indentPerLevel, top: 8),
+        child: const SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+      error: (e, _) => Padding(
+        padding: EdgeInsets.only(left: 24 + depth * indentPerLevel, top: 4),
+        child: Text('$e', style: const TextStyle(color: Colors.redAccent)),
+      ),
+      data: (nodes) {
+        if (nodes.isEmpty) {
+          return Padding(
+            padding: EdgeInsets.only(left: 24 + depth * indentPerLevel, top: 4),
+            child: Text(
+              '(empty)',
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final node in nodes)
+              node.isDir
+                  ? _DirNode(
+                      node: node,
+                      depth: depth,
+                      indentPerLevel: indentPerLevel,
+                    )
+                  : _FileNodeRow(
+                      node: node,
+                      depth: depth,
+                      indentPerLevel: indentPerLevel,
+                    ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _DirNode extends ConsumerWidget {
+  final FileNode node;
+  final int depth;
+  final double indentPerLevel;
+
+  const _DirNode({
+    required this.node,
+    required this.depth,
+    required this.indentPerLevel,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final expanded = ref.watch(dirExpandedProvider(node.path));
+    final toggle = ref.read(dirExpandedProvider(node.path).notifier);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: () => toggle.state = !expanded,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 4 + depth * indentPerLevel,
+              top: 2,
+              bottom: 2,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  expanded ? Icons.arrow_right : Icons.arrow_right,
+                  size: 16,
+                  color: expanded ? Colors.white70 : Colors.grey.shade600,
+                ),
+                Icon(
+                  expanded ? Icons.folder_open : Icons.folder,
+                  size: 16,
+                  color: const Color(0xFFE8B339),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  node.name,
+                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (expanded)
+          _DirChildren(
+            path: node.path,
+            depth: depth + 1,
+            indentPerLevel: indentPerLevel,
+          ),
+      ],
+    );
+  }
+}
+
+class _FileNodeRow extends ConsumerWidget {
+  final FileNode node;
+  final int depth;
+  final double indentPerLevel;
+
+  const _FileNodeRow({
+    required this.node,
+    required this.depth,
+    required this.indentPerLevel,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedFileProvider) == node.path;
+    return InkWell(
+      onTap: () => ref.read(selectedFileProvider.notifier).state = node.path,
+      child: Container(
+        color: selected ? const Color(0xFF2F6BB3) : null,
+        padding: EdgeInsets.only(
+          left: 4 + depth * indentPerLevel,
+          top: 2,
+          bottom: 2,
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 16), // 占位对齐 arrow
+            Icon(
+              _iconFor(node.name),
+              size: 14,
+              color: Colors.grey.shade500,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              node.name,
+              style: TextStyle(
+                color: selected ? Colors.white : Colors.white70,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static IconData _iconFor(String name) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.dart')) return Icons.flutter_dash;
+    if (lower.endsWith('.rs')) return Icons.settings_outlined;
+    if (lower.endsWith('.md')) return Icons.description_outlined;
+    if (lower.endsWith('.toml') ||
+        lower.endsWith('.yaml') ||
+        lower.endsWith('.yml')) {
+      return Icons.settings_suggest_outlined;
+    }
+    if (lower.endsWith('.json')) return Icons.data_object_outlined;
+    if (lower.endsWith('.png') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.svg')) {
+      return Icons.image_outlined;
+    }
+    return Icons.insert_drive_file_outlined;
+  }
+}

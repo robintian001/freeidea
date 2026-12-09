@@ -1,0 +1,55 @@
+// 底部状态栏：左侧 Git 分支，右侧编码 / 缩进 / 语言。
+//
+// 语言根据选中文件扩展名推断。M1 不做真实 VCS 探测，分支写死 "master*"；
+// M6 接 git2 后 [BranchLabel] 换成 provider。
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:freeidea/project/file_node.dart';
+
+class StatusBar extends ConsumerWidget {
+  const StatusBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(selectedFileProvider);
+    final language = _languageOf(selected);
+    return Container(
+      height: 25,
+      color: const Color(0xFF3C3F41),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            'master*',
+            style: TextStyle(fontSize: 11, color: Colors.white70),
+          ),
+          Text(
+            'UTF-8 | 4 spaces | $language',
+            style: const TextStyle(fontSize: 11, color: Colors.white70),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _languageOf(String? path) {
+    if (path == null) return 'Plain Text';
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.dart')) return 'Dart';
+    if (lower.endsWith('.rs')) return 'Rust';
+    if (lower.endsWith('.py')) return 'Python';
+    if (lower.endsWith('.md')) return 'Markdown';
+    if (lower.endsWith('.json')) return 'JSON';
+    if (lower.endsWith('.yaml') || lower.endsWith('.yml')) return 'YAML';
+    if (lower.endsWith('.toml')) return 'TOML';
+    if (lower.endsWith('.c') || lower.endsWith('.h')) return 'C';
+    if (lower.endsWith('.cpp') ||
+        lower.endsWith('.cc') ||
+        lower.endsWith('.hpp')) {
+      return 'C++';
+    }
+    return 'Plain Text';
+  }
+}

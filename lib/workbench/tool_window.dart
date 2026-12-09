@@ -1,0 +1,67 @@
+// 通用工具窗口容器：顶部固定 header（title + subtitle + 关闭/折叠），下方 body。
+//
+// 目前 Project / Terminal 使用。未来 Run/Debug、VCS、Structure 复用同一壳。
+import 'package:flutter/material.dart';
+
+class ToolWindow extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final Widget child;
+  final VoidCallback? onClose;
+
+  const ToolWindow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.child,
+    this.onClose,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 28,
+          color: const Color(0xFF313335),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              Text(
+                title.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 11,
+                  letterSpacing: 0.8,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white70,
+                ),
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    subtitle!,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Colors.white38,
+                    ),
+                  ),
+                ),
+              ] else
+                const Spacer(),
+              if (onClose != null)
+                InkWell(
+                  onTap: onClose,
+                  child: const Icon(Icons.close,
+                      size: 14, color: Colors.white54),
+                ),
+            ],
+          ),
+        ),
+        Expanded(child: child),
+      ],
+    );
+  }
+}
