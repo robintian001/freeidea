@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: rust_bridge
+title: Rust FFI 桥接层（flutter_rust_bridge 生成代码）
+scope:
+    - lib/src/rust/
+source_files: []
+depends_on: []
+related_to:
+    - path: app_shell
+    - path: project_view
+    - path: tests

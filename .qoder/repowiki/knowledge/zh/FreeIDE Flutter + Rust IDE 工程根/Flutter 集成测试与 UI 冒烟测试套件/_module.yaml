@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: tests
+title: Flutter 集成测试与 UI 冒烟测试套件
+scope:
+    - integration_test/
+    - test_driver/
+    - test/
+source_files: []
+depends_on: []
+related_to:
+    - path: rust_bridge

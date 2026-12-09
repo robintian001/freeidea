@@ -1,0 +1,9 @@
+schema_version: 1
+module_path: workbench_ui
+title: IDE 工作台 UI 外壳（Workbench Shell）
+scope:
+    - lib/workbench/
+source_files: []
+depends_on: []
+related_to:
+    - path: project_view

@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: app_shell
+title: 应用启动与根 Shell
+scope:
+    - lib/app/
+    - lib/main.dart
+source_files: []
+depends_on: []
+related_to:
+    - path: rust_bridge

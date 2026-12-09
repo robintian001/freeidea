@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: rust_core/io_services
+title: 终端与 VCS 子模块骨架
+scope:
+    - rust/src/terminal/
+    - rust/src/vcs/
+    - rust/src/lib.rs
+source_files: []
+depends_on: []
+related_to: []

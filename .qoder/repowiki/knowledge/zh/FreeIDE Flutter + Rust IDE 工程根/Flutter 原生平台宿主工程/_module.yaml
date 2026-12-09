@@ -1,0 +1,13 @@
+schema_version: 1
+module_path: platform_native
+title: Flutter 原生平台宿主工程
+scope:
+    - android/
+    - ios/
+    - linux/
+    - macos/
+    - windows/
+source_files: []
+depends_on: []
+related_to:
+    - path: rust_builder

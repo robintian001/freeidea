@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: rust_core/runtime_plugins
+title: 运行时插件、PSI 与运行调试模块骨架
+scope:
+    - rust/src/plugin/
+    - rust/src/psi/
+    - rust/src/run/
+source_files: []
+depends_on: []
+related_to: []
