@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: editor
+title: 编辑器 Tab 与文本缓冲 UI 层
+scope:
+    - lib/editor/
+    - test/editor/
+source_files: []
+depends_on: []
+related_to:
+    - path: services

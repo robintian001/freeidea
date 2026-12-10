@@ -1,8 +1,0 @@
-schema_version: 1
-module_path: rust_core
-title: FreeIDE Rust 核心库（flutter_rust_bridge 绑定与子系统骨架）
-scope:
-    - rust/
-source_files: []
-depends_on: []
-related_to: []

@@ -1,9 +1,0 @@
-schema_version: 1
-module_path: rust_core/core
-title: 核心公共基础（错误类型与忽略路径规则）
-scope:
-    - rust/src/core/
-source_files: []
-depends_on: []
-related_to:
-    - path: rust_core/api

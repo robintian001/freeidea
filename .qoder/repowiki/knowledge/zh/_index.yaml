@@ -3,174 +3,37 @@ schema_version: 1
 locale: zh-CN
 branch: main
 nodes_managed: true
-exported_at: "2026-12-09T10:46:02Z"
+exported_at: "2026-12-10T04:11:48Z"
 modules:
     "":
-        dir_name: FreeIDE Flutter + Rust IDE 工程根
-        title: FreeIDE Flutter + Rust IDE 工程根
-        scope:
-            - README.md
-            - pubspec.yaml
-            - analysis_options.yaml
-            - .gitignore
-            - flutter_rust_bridge.yaml
-            - pubspec.lock
+        dir_name: FreeIDEA Flutter + Rust IDE 工程根
+        title: FreeIDEA Flutter + Rust IDE 工程根
+        scope: []
         source_files: []
         children:
-            - app_shell
-            - platform_native
-            - project_view
-            - rust_bridge
-            - rust_builder
-            - rust_core
-            - tests
-            - workbench_ui
+            - editor
+            - services
         depends_on: []
         related_to: []
-    app_shell:
-        dir_name: 应用启动与根 Shell
-        title: 应用启动与根 Shell
+    editor:
+        dir_name: 编辑器 Tab 与文本缓冲 UI 层
+        title: 编辑器 Tab 与文本缓冲 UI 层
         scope:
-            - lib/app/
-            - lib/main.dart
+            - lib/editor/
+            - test/editor/
         source_files: []
         children: []
         depends_on: []
         related_to:
-            - path: rust_bridge
-    platform_native:
-        dir_name: Flutter 原生平台宿主工程
-        title: Flutter 原生平台宿主工程
+            - path: services
+    services:
+        dir_name: Rust FFI 服务抽象层（Editor _ FS _ Project）
+        title: Rust FFI 服务抽象层（Editor / FS / Project）
         scope:
-            - android/
-            - ios/
-            - linux/
-            - macos/
-            - windows/
+            - lib/services/
+            - test/support/
         source_files: []
         children: []
         depends_on: []
         related_to:
-            - path: rust_builder
-    project_view:
-        dir_name: 项目侧边栏视图（Project Tool Window）
-        title: 项目侧边栏视图（Project Tool Window）
-        scope:
-            - lib/project/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: rust_bridge
-            - path: workbench_ui
-    rust_bridge:
-        dir_name: Rust FFI 桥接层（flutter_rust_bridge 生成代码）
-        title: Rust FFI 桥接层（flutter_rust_bridge 生成代码）
-        scope:
-            - lib/src/rust/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: app_shell
-            - path: project_view
-            - path: tests
-    rust_builder:
-        dir_name: Rust FFI 插件构建桥接层 (Cargokit)
-        title: Rust FFI 插件构建桥接层 (Cargokit)
-        scope:
-            - rust_builder/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: platform_native
-    rust_core:
-        dir_name: FreeIDE Rust 核心库（flutter_rust_bridge 绑定与子系统骨架）
-        title: FreeIDE Rust 核心库（flutter_rust_bridge 绑定与子系统骨架）
-        scope:
-            - rust/
-        source_files: []
-        children:
-            - rust_core/api
-            - rust_core/core
-            - rust_core/io_services
-            - rust_core/runtime_plugins
-            - rust_core/subsystems
-        depends_on: []
-        related_to: []
-    rust_core/api:
-        dir_name: Flutter-Rust Bridge API 层
-        title: Flutter-Rust Bridge API 层
-        scope:
-            - rust/src/api/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: rust_core/core
-    rust_core/core:
-        dir_name: 核心公共基础（错误类型与忽略路径规则）
-        title: 核心公共基础（错误类型与忽略路径规则）
-        scope:
-            - rust/src/core/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: rust_core/api
-    rust_core/io_services:
-        dir_name: 终端与 VCS 子模块骨架
-        title: 终端与 VCS 子模块骨架
-        scope:
-            - rust/src/terminal/
-            - rust/src/vcs/
-            - rust/src/lib.rs
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    rust_core/runtime_plugins:
-        dir_name: 运行时插件、PSI 与运行调试模块骨架
-        title: 运行时插件、PSI 与运行调试模块骨架
-        scope:
-            - rust/src/plugin/
-            - rust/src/psi/
-            - rust/src/run/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    rust_core/subsystems:
-        dir_name: 核心子系统骨架（buffer _ index _ lang）
-        title: 核心子系统骨架（buffer / index / lang）
-        scope:
-            - rust/src/buffer/
-            - rust/src/index/
-            - rust/src/lang/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to: []
-    tests:
-        dir_name: Flutter 集成测试与 UI 冒烟测试套件
-        title: Flutter 集成测试与 UI 冒烟测试套件
-        scope:
-            - integration_test/
-            - test_driver/
-            - test/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: rust_bridge
-    workbench_ui:
-        dir_name: IDE 工作台 UI 外壳（Workbench Shell）
-        title: IDE 工作台 UI 外壳（Workbench Shell）
-        scope:
-            - lib/workbench/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: project_view
+            - path: editor

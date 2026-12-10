@@ -1,9 +1,0 @@
-schema_version: 1
-module_path: rust_builder
-title: Rust FFI 插件构建桥接层 (Cargokit)
-scope:
-    - rust_builder/
-source_files: []
-depends_on: []
-related_to:
-    - path: platform_native
