@@ -5,8 +5,8 @@
 // - [_DirNode] 一个目录：watch fileTreeProvider(path) 拉子项；watch dirExpandedProvider(path) 决定是否渲染子
 // - [_FileNodeRow] 一个文件：点击写入 selectedFileProvider
 //
-// 每层缩进 [indentPerLevel] 像素，M1 简单实现（不做虚拟化），
-// 大项目场景留给 M4 换 SliverList + 平坦化模型。
+// 每层缩进 [indentPerLevel] 像素。顶层包 SingleChildScrollView 以免大目录溢出；
+// 仍未做真正的虚拟化，超长列表留给 M4 换 SliverList + 平坦化模型。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -31,10 +31,14 @@ class FileTreeWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String root = rootOverride ?? ref.watch(projectRootProvider);
     // 顶层直接把根当成一个已展开目录渲染，避免显示 "freeidea" 头一层。
-    return _DirChildren(
-      path: root,
-      depth: 0,
-      indentPerLevel: indentPerLevel,
+    // 包一层纵向滚动，防止大目录/深层展开时 Column 超出固定高度溢出。
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: _DirChildren(
+        path: root,
+        depth: 0,
+        indentPerLevel: indentPerLevel,
+      ),
     );
   }
 }
@@ -80,6 +84,7 @@ class _DirChildren extends ConsumerWidget {
           );
         }
         return Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final node in nodes)
@@ -117,6 +122,7 @@ class _DirNode extends ConsumerWidget {
     final expanded = ref.watch(dirExpandedProvider(node.path));
     final toggle = ref.read(dirExpandedProvider(node.path).notifier);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
