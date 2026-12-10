@@ -25,18 +25,20 @@ class ToolWindow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 28,
-          color: IdeColors.header,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          height: IdeSpacing.toolWindowHeaderHeight,
+          decoration: const BoxDecoration(
+            color: IdeColors.header,
+            border: Border(bottom: BorderSide(color: IdeColors.borderSubtle)),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
             children: [
               Text(
-                title.toUpperCase(),
+                title,
                 style: const TextStyle(
-                  fontSize: 11,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: IdeColors.textPrimary,
                 ),
               ),
               if (subtitle != null) ...[
@@ -46,8 +48,8 @@ class ToolWindow extends StatelessWidget {
                     subtitle!,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11,
-                      color: Colors.white38,
+                      fontSize: 12,
+                      color: IdeColors.textMuted,
                     ),
                   ),
                 ),
@@ -57,7 +59,7 @@ class ToolWindow extends StatelessWidget {
                 InkWell(
                   onTap: onClose,
                   child: const Icon(Icons.close,
-                      size: 14, color: Colors.white54),
+                      size: 15, color: IdeColors.textMuted),
                 ),
             ],
           ),

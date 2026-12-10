@@ -27,12 +27,12 @@ class ProjectView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+              padding: const EdgeInsets.fromLTRB(10, 8, 8, 4),
               child: Text(
                 rootName,
                 style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white70,
+                  fontWeight: FontWeight.w600,
+                  color: IdeColors.textPrimary,
                   fontSize: 13,
                 ),
               ),

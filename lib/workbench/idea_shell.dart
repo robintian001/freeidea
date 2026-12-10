@@ -1,8 +1,8 @@
-// Workbench 主壳：把菜单 / 工具栏 / 面包屑 / 主区（左树 + 中编辑器 + 底终端）
-// 与状态栏组装起来。替换旧 main.dart 的 IdeaLayout。
+// Workbench 主壳：菜单 / 工具栏 + （左条 | 主区 | 右条）+ 状态栏。
 //
-// 折叠状态（showProjectView / showTerminal）保留 StatefulWidget，因为它们
-// 是纯 UI 状态、不涉及服务；未来接入 ToolWindow 全局布局时再迁移到 provider。
+// 布局对齐 IDEA New UI：左/右工具窗口条贯通内容区（工具栏下、状态栏上），面包屑并入
+// 编辑器区顶部。折叠状态（showProjectView / showTerminal）保留 StatefulWidget，因为它们
+// 是纯 UI 状态、不涉及服务。
 import 'package:flutter/material.dart';
 
 import 'package:freeidea/app/theme.dart';
@@ -13,6 +13,7 @@ import 'breadcrumb.dart';
 import 'menu_bar.dart';
 import 'split_layout.dart';
 import 'status_bar.dart';
+import 'tool_window_stripe.dart';
 import 'toolbar.dart';
 
 class IdeaShell extends StatefulWidget {
@@ -34,9 +35,27 @@ class _IdeaShellState extends State<IdeaShell> {
         children: [
           const TopMenuBar(),
           const Toolbar(),
-          const Breadcrumb(),
-          Expanded(child: _buildMainArea()),
-          if (_showTerminal) _buildTerminalPanel(),
+          Expanded(
+            child: Row(
+              children: [
+                LeftStripe(
+                  projectSelected: _showProjectView,
+                  onProjectTap: () =>
+                      setState(() => _showProjectView = !_showProjectView),
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      const Breadcrumb(),
+                      Expanded(child: _buildMainArea()),
+                      if (_showTerminal) _buildTerminalPanel(),
+                    ],
+                  ),
+                ),
+                const RightStripe(),
+              ],
+            ),
+          ),
           const StatusBar(),
         ],
       ),
@@ -44,13 +63,9 @@ class _IdeaShellState extends State<IdeaShell> {
   }
 
   Widget _buildMainArea() {
-    final projectView = _ProjectToggle(
-      visible: _showProjectView,
-      onToggle: () => setState(() => _showProjectView = !_showProjectView),
-      child: const ProjectView(),
-    );
+    if (!_showProjectView) return const EditorArea();
     return ResizableSplitRow(
-      left: projectView,
+      left: const ProjectView(),
       right: const EditorArea(),
     );
   }
@@ -58,100 +73,91 @@ class _IdeaShellState extends State<IdeaShell> {
   Widget _buildTerminalPanel() {
     return SizedBox(
       height: 150,
-      child: Container(
-        color: IdeColors.background,
-        child: Column(
-          children: [
-            Container(
-              height: 28,
+      child: Column(
+        children: [
+          Container(
+            height: IdeSpacing.toolWindowHeaderHeight,
+            decoration: const BoxDecoration(
               color: IdeColors.header,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              alignment: Alignment.centerLeft,
-              child: Row(
-                children: [
-                  const Text(
-                    'TERMINAL',
-                    style: TextStyle(
-                      fontSize: 11,
-                      letterSpacing: 0.8,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white70,
-                    ),
-                  ),
-                  const Spacer(),
-                  InkWell(
-                    onTap: () => setState(() => _showTerminal = false),
-                    child: const Icon(Icons.close,
-                        size: 14, color: Colors.white54),
-                  ),
-                ],
+              border: Border(
+                top: BorderSide(color: IdeColors.borderSubtle),
+                bottom: BorderSide(color: IdeColors.borderSubtle),
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: DefaultTextStyle(
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    color: Colors.greenAccent,
-                    fontSize: 12,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('\$ cargo run'),
-                      Text('Compiling freeidea v0.1.0...'),
-                      Text('Finished dev [unoptimized + debuginfo] target(s)'),
-                      SizedBox(height: 4),
-                      Text(
-                        '(Placeholder. Real PTY arrives in M3.)',
-                        style: TextStyle(color: Colors.white24),
-                      ),
-                    ],
-                  ),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                _TerminalTab(label: 'Terminal', selected: true),
+                _TerminalTab(label: 'Local'),
+                const Spacer(),
+                InkWell(
+                  onTap: () => setState(() => _showTerminal = false),
+                  child: const Icon(Icons.close,
+                      size: 15, color: IdeColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Container(
+              color: IdeColors.background,
+              padding: const EdgeInsets.all(8),
+              child: const DefaultTextStyle(
+                style: TextStyle(
+                  fontFamily: IdeFonts.editor,
+                  fontSize: 12,
+                  color: IdeColors.textSecondary,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('\$ cargo run'),
+                    Text('Compiling freeidea v0.1.0...'),
+                    Text('Finished dev [unoptimized + debuginfo] target(s)'),
+                    SizedBox(height: 4),
+                    Text(
+                      '(Placeholder. Real PTY arrives in M3.)',
+                      style: TextStyle(color: IdeColors.textFaint),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// 折叠左侧 Project 时，用一个窄竖条按钮还原。
-class _ProjectToggle extends StatelessWidget {
-  final bool visible;
-  final VoidCallback onToggle;
-  final Widget child;
+/// 工具窗口底部的 tab 式切换按钮（New UI：小写、选中带强调色下划线）。
+class _TerminalTab extends StatelessWidget {
+  final String label;
+  final bool selected;
 
-  const _ProjectToggle({
-    required this.visible,
-    required this.onToggle,
-    required this.child,
-  });
+  const _TerminalTab({required this.label, this.selected = false});
 
   @override
   Widget build(BuildContext context) {
-    if (visible) return child;
-    return InkWell(
-      onTap: onToggle,
-      child: Container(
-        width: 22,
-        color: IdeColors.header,
-        alignment: Alignment.center,
-        child: RotatedBox(
-          quarterTurns: 3,
-          child: Text(
-            'PROJECT',
+    return Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label,
             style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 1.2,
-              color: Colors.white54,
-              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color:
+                  selected ? IdeColors.textPrimary : IdeColors.textSecondary,
             ),
           ),
-        ),
+          const SizedBox(height: 3),
+          Container(
+            height: 2,
+            color: selected ? IdeColors.accent : Colors.transparent,
+          ),
+        ],
       ),
     );
   }

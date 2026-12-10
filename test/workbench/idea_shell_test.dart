@@ -102,7 +102,7 @@ void main() {
     expect(find.text('Help'), findsOneWidget);
 
     // Terminal panel + StatusBar
-    expect(find.text('TERMINAL'), findsOneWidget);
+    expect(find.text('Terminal'), findsOneWidget);
     expect(find.text('master*'), findsOneWidget);
 
     // Project view: fake top-level tree
