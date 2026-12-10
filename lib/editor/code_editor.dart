@@ -1,61 +1,101 @@
-// 代码编辑器 Widget（re_editor 0.8.0 封装）。
+// Buffer 驱动的代码编辑器（M2 step-3）。
 //
-// 从 lib/widgets/code_editor.dart 迁移至 lib/editor/，与 project 侧解耦。
-// M1 只做单实例静态展示；M2 加 Tab 管理 + BufferHandle 绑定的实时编辑。
+// 职责：把 re_editor 控制器与 Rust buffer 绑定。
+// - 装载：initState 用 editorService.getText(bufferId) 初始化控制器；
+// - 回写（单向）：监听控制器变更 → 由 preValue 起算的 _lastText 与新文本做最小 diff →
+//   调 service.edit 保持 buffer 为文本真源，并据返回的 dirty 更新 Tab 脏标记；
+// - 撤销/重做：直接用 re_editor 内置快捷键（Ctrl+Z / Ctrl+Shift+Z），其结果同样经监听
+//   回写 buffer，故 buffer 始终与视图一致（Rust 侧 buffer.undo/redo 作为内核能力保留）。
+//
+// 上层用 ValueKey(path) 包裹本 Widget：切 Tab 即重建控制器并从 buffer 重新装载，
+// 天然保证跨 Tab 切换不丢内容（内容已存于 buffer）。
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
-// TODO: 接入 CustomPainter / Overlay 高亮渲染层后，再引入 highlight 包并恢复高亮逻辑。
 
-class CodeEditorWidget extends StatefulWidget {
-  final String initialCode;
-  final String language; // e.g., 'rust', 'python'
+import 'package:freeidea/app/theme.dart';
+import 'package:freeidea/editor/editor_tab.dart';
+import 'package:freeidea/editor/text_diff.dart';
+import 'package:freeidea/services/editor_service.dart';
+
+class CodeEditorWidget extends ConsumerStatefulWidget {
+  final int bufferId;
+  final String path;
 
   const CodeEditorWidget({
     super.key,
-    required this.initialCode,
-    required this.language,
+    required this.bufferId,
+    required this.path,
   });
 
   @override
-  State<CodeEditorWidget> createState() => _CodeEditorWidgetState();
+  ConsumerState<CodeEditorWidget> createState() => _CodeEditorWidgetState();
 }
 
-class _CodeEditorWidgetState extends State<CodeEditorWidget> {
-  late CodeLineEditingController _controller;
+class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
+  late final CodeLineEditingController _controller;
+  late String _lastText;
+  bool _disposed = false;
 
   @override
   void initState() {
     super.initState();
-    // re_editor 0.8.0: 使用工厂构造 fromText 替代旧版 NotifierController(text: ...)
-    _controller = CodeLineEditingController.fromText(widget.initialCode);
+    final initial = ref.read(editorServiceProvider).getText(widget.bufferId);
+    _controller = CodeLineEditingController.fromText(initial);
+    _lastText = initial;
+    _controller.addListener(_onDocumentChanged);
   }
 
-  @override
-  void didUpdateWidget(covariant CodeEditorWidget old) {
-    super.didUpdateWidget(old);
-    // 上层切 Tab / 换文件时同步文本；M2 会改成 BufferHandle 事件驱动。
-    if (old.initialCode != widget.initialCode) {
-      _controller.text = widget.initialCode;
+  void _onDocumentChanged() {
+    if (_disposed) return;
+    final newText = _controller.text;
+    if (newText == _lastText) return;
+    final delta = TextDiff.compute(_lastText, newText);
+    _lastText = newText;
+    if (delta.isNoop) return;
+    try {
+      final meta = ref.read(editorServiceProvider).edit(
+            widget.bufferId,
+            EditRange(
+              delta.startLine,
+              delta.startCol,
+              delta.endLine,
+              delta.endCol,
+            ),
+            delta.inserted,
+          );
+      ref
+          .read(editorTabsProvider.notifier)
+          .markDirty(widget.path, meta.dirty);
+    } catch (e) {
+      // 回写失败不应打断编辑（buffer 与视图将不一致，留待 M2 后续以事件流兜底）。
+      // ignore: avoid_print
+      print('buffer edit failed for ${widget.path}: $e');
     }
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    _controller.removeListener(_onDocumentChanged);
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return CodeEditor(
-      controller: _controller,
-      style: const CodeEditorStyle(
-        fontFamily: 'JetBrainsMono',
-        fontSize: 14,
-        fontHeight: 1.5,
-        textColor: Colors.white,
-        // re_editor 0.8.0 的 CodeEditorStyle 无 lineNumberStyle 字段，
-        // 行号宽度/颜色通过 indicatorBuilder 自定义（此处使用默认值）。
+    return Container(
+      color: IdeColors.background,
+      child: CodeEditor(
+        controller: _controller,
+        style: const CodeEditorStyle(
+          fontFamily: 'JetBrainsMono',
+          fontSize: 14,
+          fontHeight: 1.5,
+          textColor: Colors.white,
+          // re_editor 0.10 的 CodeEditorStyle 无 lineNumberStyle 字段，
+          // 行号样式通过 indicatorBuilder 自定义（此处使用默认）。
+        ),
       ),
     );
   }

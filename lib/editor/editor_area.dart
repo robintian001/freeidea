@@ -1,94 +1,132 @@
-// 中央编辑器区域。
+// 中央编辑器区域（M2 step-3：多 Tab + buffer 驱动）。
 //
-// M1 结构：上方占位 TabBar + 下方内容区。内容区根据 selectedFileProvider：
-// - 未选中：显示 "No file open" 提示
-// - 已选中：显示静态 CodeEditorWidget，内容用 "// <basename>\n// (M2 will load)" 占位
-//   注意 M1 明确不做实际文件读取（不 load 真实内容），M2 起接入 BufferHandle。
+// 结构：上方真实 TabBar（每个已开文件一页，显示脏标记 ● 与关闭 ×），下方为当前激活
+// Tab 的 [CodeEditorWidget]。用 ValueKey(path) 绑定编辑器 Widget，切 Tab 时重建并从
+// Rust buffer 重新装载文本，保证内容不丢。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/app/theme.dart';
-import 'package:freeidea/project/file_node.dart';
-
-import 'code_editor.dart';
+import 'package:freeidea/editor/code_editor.dart';
+import 'package:freeidea/editor/editor_tab.dart';
 
 class EditorArea extends ConsumerWidget {
   const EditorArea({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(selectedFileProvider);
+    final tabs = ref.watch(editorTabsProvider);
+    final active = tabs.active;
     return Container(
       color: IdeColors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _TabBar(selectedPath: selected),
+          _TabBar(state: tabs),
           Expanded(
-            child: selected == null
+            child: active == null
                 ? const _EmptyHint()
                 : CodeEditorWidget(
-                    key: ValueKey(selected),
-                    initialCode: _placeholderFor(selected),
-                    language: _langOf(selected),
+                    key: ValueKey(active.path),
+                    bufferId: active.bufferId,
+                    path: active.path,
                   ),
           ),
         ],
       ),
     );
   }
+}
 
-  static String _placeholderFor(String path) {
-    final name = path.split(RegExp(r'[/\\]')).last;
-    return '// $name\n'
-        '// (M2 will load real content via BufferHandle)\n'
-        '// Currently shown as placeholder only.\n';
-  }
+class _TabBar extends ConsumerWidget {
+  final EditorTabsState state;
+  const _TabBar({required this.state});
 
-  static String _langOf(String path) {
-    final lower = path.toLowerCase();
-    if (lower.endsWith('.dart')) return 'dart';
-    if (lower.endsWith('.rs')) return 'rust';
-    if (lower.endsWith('.py')) return 'python';
-    if (lower.endsWith('.md')) return 'markdown';
-    if (lower.endsWith('.json')) return 'json';
-    if (lower.endsWith('.yaml') || lower.endsWith('.yml')) return 'yaml';
-    if (lower.endsWith('.toml')) return 'toml';
-    return 'plaintext';
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(editorTabsProvider.notifier);
+    return Container(
+      height: 34,
+      color: IdeColors.header,
+      child: state.tabs.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No editor tab',
+                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                ),
+              ),
+            )
+          : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  for (var i = 0; i < state.tabs.length; i++)
+                    _Tab(
+                      tab: state.tabs[i],
+                      active: i == state.activeIndex,
+                      onTap: () => notifier.setActive(i),
+                      onClose: () => notifier.closeAt(i),
+                    ),
+                ],
+              ),
+            ),
+    );
   }
 }
 
-class _TabBar extends StatelessWidget {
-  final String? selectedPath;
-  const _TabBar({required this.selectedPath});
+class _Tab extends StatelessWidget {
+  final EditorTab tab;
+  final bool active;
+  final VoidCallback onTap;
+  final VoidCallback onClose;
+
+  const _Tab({
+    required this.tab,
+    required this.active,
+    required this.onTap,
+    required this.onClose,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final name = selectedPath?.split(RegExp(r'[/\\]')).last;
-    return Container(
-      height: 32,
-      color: IdeColors.header,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      alignment: Alignment.centerLeft,
-      child: name == null
-          ? const Text(
-              'No editor tab',
-              style: TextStyle(color: Colors.white38, fontSize: 12),
-            )
-          : Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  color: IdeColors.background,
-                  child: Text(
-                    name,
-                    style: const TextStyle(
-                        color: Colors.white70, fontSize: 12),
-                  ),
-                ),
-              ],
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: active ? IdeColors.background : Colors.transparent,
+          border: Border(
+            right: BorderSide(color: Colors.white10),
+            top: active
+                ? const BorderSide(color: IdeColors.accent, width: 2)
+                : BorderSide.none,
+          ),
+        ),
+        child: Row(
+          children: [
+            Text(
+              tab.name,
+              style: TextStyle(
+                color: active ? Colors.white : Colors.white70,
+                fontSize: 12,
+              ),
             ),
+            if (tab.dirty) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.circle, size: 8, color: IdeColors.accent),
+            ],
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: onClose,
+              child: const Icon(Icons.close, size: 13, color: Colors.white38),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -105,13 +143,8 @@ class _EmptyHint extends StatelessWidget {
           Icon(Icons.code, size: 48, color: Colors.white24),
           SizedBox(height: 12),
           Text(
-            'Select a file from the Project view to preview it here.',
+            'Select a file from the Project view to open it in an editor.',
             style: TextStyle(color: Colors.white38, fontSize: 13),
-          ),
-          SizedBox(height: 4),
-          Text(
-            '(Real file loading arrives in M2 with BufferHandle.)',
-            style: TextStyle(color: Colors.white24, fontSize: 11),
           ),
         ],
       ),

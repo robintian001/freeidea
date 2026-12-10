@@ -1,0 +1,95 @@
+// EditorTabsNotifier 的 provider 级测试（不依赖 widget / Rust FFI）。
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:freeidea/editor/editor_tab.dart';
+import 'package:freeidea/project/file_node.dart';
+import 'package:freeidea/services/editor_service.dart';
+
+import '../support/fake_editor_service.dart';
+
+void main() {
+  late ProviderContainer container;
+  late FakeEditorService svc;
+
+  setUp(() {
+    svc = FakeEditorService({
+      '/a.dart': 'hello',
+      '/b.dart': 'world',
+    });
+    container = ProviderContainer(
+      overrides: [editorServiceProvider.overrideWithValue(svc)],
+    );
+  });
+
+  tearDown(() => container.dispose());
+
+  EditorTabsNotifier notifier() =>
+      container.read(editorTabsProvider.notifier);
+  EditorTabsState state() => container.read(editorTabsProvider);
+
+  test('openFile creates tab, activates it, syncs selectedFile', () {
+    notifier().openFile('/a.dart');
+    final s = state();
+    expect(s.tabs.length, 1);
+    expect(s.activeIndex, 0);
+    expect(s.active!.path, '/a.dart');
+    expect(s.active!.dirty, isFalse);
+    expect(container.read(selectedFileProvider), '/a.dart');
+    expect(svc.opened.length, 1);
+  });
+
+  test('openFile on same path is idempotent (activate only)', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/a.dart');
+    expect(state().tabs.length, 1);
+    expect(svc.opened.length, 1, reason: '不应重复开缓冲');
+  });
+
+  test('opening a second file activates it', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart');
+    final s = state();
+    expect(s.tabs.length, 2);
+    expect(s.activeIndex, 1);
+    expect(s.active!.path, '/b.dart');
+  });
+
+  test('setActive switches and syncs selectedFile', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart');
+    notifier().setActive(0);
+    expect(state().activeIndex, 0);
+    expect(container.read(selectedFileProvider), '/a.dart');
+  });
+
+  test('closeAt removes tab and closes buffer', () {
+    notifier().openFile('/a.dart');
+    final id = state().tabs.first.bufferId;
+    notifier().closeAt(0);
+    final s = state();
+    expect(s.tabs, isEmpty);
+    expect(s.activeIndex, -1);
+    expect(s.active, isNull);
+    expect(container.read(selectedFileProvider), isNull);
+    expect(svc.closed, contains(id));
+  });
+
+  test('closing active tab shifts index to previous', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart'); // active=1
+    notifier().closeAt(1);
+    final s = state();
+    expect(s.tabs.length, 1);
+    expect(s.activeIndex, 0);
+    expect(s.active!.path, '/a.dart');
+  });
+
+  test('markDirty updates flag only when changed', () {
+    notifier().openFile('/a.dart');
+    notifier().markDirty('/a.dart', true);
+    expect(state().active!.dirty, isTrue);
+    notifier().markDirty('/a.dart', false);
+    expect(state().active!.dirty, isFalse);
+  });
+}

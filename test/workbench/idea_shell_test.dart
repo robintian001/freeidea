@@ -10,8 +10,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freeidea/app/freeidea_app.dart';
+import 'package:freeidea/editor/code_editor.dart';
+import 'package:freeidea/services/editor_service.dart';
 import 'package:freeidea/services/fs_service.dart';
 import 'package:freeidea/services/project_service.dart';
+
+import '../support/fake_editor_service.dart';
 
 class _FakeFsService extends FsService {
   const _FakeFsService();
@@ -118,5 +122,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('main.dart'), findsOneWidget);
+  });
+
+  testWidgets('Clicking a file opens a buffer-backed editor tab',
+      (tester) async {
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() {}',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        ...fakeOverrides,
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    // 未开文件时无编辑器。
+    expect(find.byType(CodeEditorWidget), findsNothing);
+
+    // 展开 lib 并点击 main.dart。
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+
+    // 打开一个 Tab 且内容区渲染出 buffer 驱动的编辑器。
+    expect(find.byType(CodeEditorWidget), findsOneWidget);
+    expect(editor.opened.length, 1);
   });
 }

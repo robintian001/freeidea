@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/app/theme.dart';
+import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/services/project_service.dart';
 
 import 'file_node.dart';
@@ -173,7 +174,8 @@ class _FileNodeRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedFileProvider) == node.path;
     return InkWell(
-      onTap: () => ref.read(selectedFileProvider.notifier).state = node.path,
+      // 点击文件：开一个编辑器 Tab（notifier 内部同步 selectedFile，驱动高亮/面包屑）。
+      onTap: () => ref.read(editorTabsProvider.notifier).openFile(node.path),
       child: Container(
         color: selected ? IdeColors.selection : null,
         padding: EdgeInsets.only(
