@@ -297,6 +297,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         ),
         style: CodeEditorStyle(
           fontFamily: IdeFonts.editor,
+          fontFamilyFallback: IdeFonts.cjkFallback,
           fontSize: fontSize,
           fontHeight: IdeFonts.editorLineHeight,
           textColor: ide.textPrimary,
@@ -327,12 +328,14 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         minNumberCount: 2,
         textStyle: TextStyle(
           fontFamily: IdeFonts.editor,
+          fontFamilyFallback: IdeFonts.cjkFallback,
           fontSize: fontSize,
           height: IdeFonts.editorLineHeight,
           color: ide.gutter,
         ),
         focusedTextStyle: TextStyle(
           fontFamily: IdeFonts.editor,
+          fontFamilyFallback: IdeFonts.cjkFallback,
           fontSize: fontSize,
           height: IdeFonts.editorLineHeight,
           color: ide.gutterActive,

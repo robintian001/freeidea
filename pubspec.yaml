@@ -85,6 +85,11 @@ flutter:
           weight: 700
         - asset: fonts/JetBrainsMono/fonts/ttf/JetBrainsMono-Italic.ttf
           style: italic
+    # CJK 回退字体（WenQuanYi Micro Hei，Apache-2.0 / GPLv3 双许可，见 fonts/…/LICENSE）。
+    # 由 ide.theme 的 fontFamilyFallback 引用，修中文豆腐块。
+    - family: WenQuanYiMicroHei
+      fonts:
+        - asset: fonts/WenQuanYiMicroHei/WenQuanYiMicroHei.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

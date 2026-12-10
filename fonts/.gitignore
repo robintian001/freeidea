@@ -3,6 +3,11 @@
 # 其余全部忽略，避免把整包（含 woff2）提交进版本库。
 /*
 !/JetBrainsMono/
+!/WenQuanYiMicroHei/
+
+/WenQuanYiMicroHei/*
+!/WenQuanYiMicroHei/WenQuanYiMicroHei.ttf
+!/WenQuanYiMicroHei/LICENSE
 
 /JetBrainsMono/*
 !/JetBrainsMono/OFL.txt

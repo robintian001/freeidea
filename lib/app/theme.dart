@@ -273,6 +273,12 @@ class IdeFonts {
   /// UI 界面字体族；null 表示用系统默认无衬线（New UI 原生用 Inter，可后续内嵌）。
   static const String? ui = null;
 
+  /// CJK 字体回退族（内嵌 WenQuanYi Micro Hei，见 pubspec `fonts:` / fonts/）。
+  ///
+  /// 主字体（Roboto / JetBrainsMono）不含汉字，缺字形时 Flutter 会按此列表回退，
+  /// 避免中文渲染成豆腐块。宿主已装系统 CJK 字体时，内嵌字体仍优先于 tofu。
+  static const List<String> cjkFallback = <String>['WenQuanYiMicroHei'];
+
   /// 编辑器字号与行高倍数（New UI 默认 13 / ~1.3）。
   static const double editorSize = 13;
   static const double editorLineHeight = 1.3;
@@ -335,6 +341,7 @@ ThemeData _ideTheme(Brightness brightness, IdePalette palette) {
     scaffoldBackgroundColor: palette.background,
     dividerColor: palette.borderSubtle,
     colorScheme: scheme,
+    fontFamilyFallback: IdeFonts.cjkFallback,
     extensions: <ThemeExtension<dynamic>>[palette],
   );
   return base.copyWith(
@@ -349,6 +356,7 @@ ThemeData _ideTheme(Brightness brightness, IdePalette palette) {
       textStyle: TextStyle(
         fontSize: IdeFonts.uiSize,
         color: palette.textPrimary,
+        fontFamilyFallback: IdeFonts.cjkFallback,
       ),
     ),
     // New UI 细滚动条。
@@ -363,6 +371,7 @@ ThemeData _ideTheme(Brightness brightness, IdePalette palette) {
       textStyle: TextStyle(
         fontSize: 12,
         color: palette.textPrimary,
+        fontFamilyFallback: IdeFonts.cjkFallback,
       ),
     ),
   );
