@@ -9,6 +9,8 @@
 //
 // 上层用 ValueKey(path) 包裹本 Widget：切 Tab 即重建控制器并从 buffer 重新装载，
 // 天然保证跨 Tab 切换不丢内容（内容已存于 buffer）。
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
@@ -86,9 +88,16 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
             ),
             delta.inserted,
           );
-      ref
-          .read(editorTabsProvider.notifier)
-          .markDirty(widget.path, meta.dirty);
+      // markDirty 会写 editorTabsProvider 状态；而本回调由控制器监听触发，可能在
+      // build/layout 阶段被同步调用（如装载/归一化文本时），此时改 provider 会被
+      // Riverpod 禁止。用 microtask 推迟到本帧同步阶段结束后执行；dirty 标志幂等，
+      // 多次排队无害，_disposed 兜住卸载后仍排队的回调。
+      scheduleMicrotask(() {
+        if (_disposed) return;
+        ref
+            .read(editorTabsProvider.notifier)
+            .markDirty(widget.path, meta.dirty);
+      });
     } catch (e) {
       // 回写失败不应打断编辑（buffer 与视图将不一致，留待 M2 后续以事件流兜底）。
       // ignore: avoid_print
