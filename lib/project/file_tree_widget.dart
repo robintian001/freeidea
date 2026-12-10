@@ -165,10 +165,14 @@ class _DirNode extends ConsumerWidget {
                     color: ide.folder,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    node.name,
-                    style:
-                        TextStyle(color: ide.textPrimary, fontSize: 13),
+                  // 弹性收缩：窗口变窄 / 缩进层级深时长目录名省略而非撑爆 Row。
+                  Flexible(
+                    child: Text(
+                      node.name,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                      style: TextStyle(color: ide.textPrimary, fontSize: 13),
+                    ),
                   ),
                 ],
               ),
@@ -221,11 +225,16 @@ class _FileNodeRow extends ConsumerWidget {
               const SizedBox(width: 2),
               fileTypeIcon(node.name, size: 15),
               const SizedBox(width: 6),
-              Text(
-                node.name,
-                style: TextStyle(
-                  color: selected ? ide.textOnSelection : ide.textSecondary,
-                  fontSize: 13,
+              // 弹性收缩：窗口变窄 / 缩进层级深时长文件名省略而非撑爆 Row。
+              Flexible(
+                child: Text(
+                  node.name,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: selected ? ide.textOnSelection : ide.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],
