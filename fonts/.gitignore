@@ -1,0 +1,19 @@
+# 字体目录卫生策略：JetBrains Mono 官方发行包含 variable / webfonts / NL（无连字）
+# 等大量本仓库未使用的文件。这里只纳入 pubspec.yaml 实际引用的 4 款静态 ttf 与许可证，
+# 其余全部忽略，避免把整包（含 woff2）提交进版本库。
+/*
+!/JetBrainsMono/
+
+/JetBrainsMono/*
+!/JetBrainsMono/OFL.txt
+!/JetBrainsMono/AUTHORS.txt
+!/JetBrainsMono/fonts/
+
+/JetBrainsMono/fonts/*
+!/JetBrainsMono/fonts/ttf/
+
+/JetBrainsMono/fonts/ttf/*
+!/JetBrainsMono/fonts/ttf/JetBrainsMono-Regular.ttf
+!/JetBrainsMono/fonts/ttf/JetBrainsMono-Medium.ttf
+!/JetBrainsMono/fonts/ttf/JetBrainsMono-Bold.ttf
+!/JetBrainsMono/fonts/ttf/JetBrainsMono-Italic.ttf

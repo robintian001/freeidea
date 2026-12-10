@@ -67,6 +67,19 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # JetBrains Mono（IDEA 默认编辑器字体，OFL 开源）。只注册静态 Regular/Medium/Bold/Italic，
+  # 与 app/theme.dart 的 IdeFonts.editor='JetBrainsMono' 对应。
+  fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: fonts/JetBrainsMono/fonts/ttf/JetBrainsMono-Regular.ttf
+        - asset: fonts/JetBrainsMono/fonts/ttf/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: fonts/JetBrainsMono/fonts/ttf/JetBrainsMono-Bold.ttf
+          weight: 700
+        - asset: fonts/JetBrainsMono/fonts/ttf/JetBrainsMono-Italic.ttf
+          style: italic
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
