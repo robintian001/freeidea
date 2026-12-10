@@ -27,6 +27,12 @@ bool fileExists({required String path}) =>
 String readTextHead({required String path, required int maxBytes}) =>
     RustLib.instance.api.crateApiFsReadTextHead(path: path, maxBytes: maxBytes);
 
+/// 将文本以 UTF-8 覆盖写入 `path`（不存在则创建，父目录自动建）。
+///
+/// M2 编辑器保存使用；整文件覆盖写，不做并发冲突检测（后续可加 mtime 校验）。
+void writeText({required String path, required String content}) =>
+    RustLib.instance.api.crateApiFsWriteText(path: path, content: content);
+
 /// 文件/目录节点，供前端 File Tree 懒加载。
 ///
 /// 一个节点表示文件系统里的一项；`is_dir` 为 true 时前端应允许展开，

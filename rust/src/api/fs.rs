@@ -90,6 +90,21 @@ pub fn read_text_head(path: String, max_bytes: u32) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&buf).into_owned())
 }
 
+/// 将文本以 UTF-8 覆盖写入 `path`（不存在则创建，父目录自动建）。
+///
+/// M2 编辑器保存使用；整文件覆盖写，不做并发冲突检测（后续可加 mtime 校验）。
+#[frb(sync)]
+pub fn write_text(path: String, content: String) -> Result<(), String> {
+    let p = std::path::Path::new(&path);
+    if let Some(parent) = p.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("mkdir({}): {e}", parent.display()))?;
+        }
+    }
+    std::fs::write(p, content.as_bytes()).map_err(|e| format!("write({path}): {e}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -196,5 +211,19 @@ mod tests {
             !names.contains(&".dart_tool"),
             ".dart_tool must be filtered"
         );
+    }
+
+    #[test]
+    fn write_text_creates_and_overwrites() {
+        let tmp = TempDir::new().unwrap();
+        let file = p(&tmp, "a/b.txt");
+
+        // 父目录不存在时自动创建，写入后回读一致。
+        write_text(file.clone(), "hello".into()).unwrap();
+        assert_eq!(read_text_head(file.clone(), 100).unwrap(), "hello");
+
+        // 覆盖写。
+        write_text(file.clone(), "world".into()).unwrap();
+        assert_eq!(read_text_head(file, 100).unwrap(), "world");
     }
 }

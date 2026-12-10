@@ -71,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 65400946;
+  int get rustContentHash => -380798862;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -127,6 +127,8 @@ abstract class RustLibApi extends BaseApi {
   List<FileNode> crateApiFsReadDirOnce({required String path});
 
   String crateApiFsReadTextHead({required String path, required int maxBytes});
+
+  void crateApiFsWriteText({required String path, required String content});
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -537,6 +539,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiFsReadTextHeadConstMeta => const TaskConstMeta(
     debugName: "read_text_head",
     argNames: ["path", "maxBytes"],
+  );
+
+  @override
+  void crateApiFsWriteText({required String path, required String content}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_String(content, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiFsWriteTextConstMeta,
+        argValues: [path, content],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFsWriteTextConstMeta => const TaskConstMeta(
+    debugName: "write_text",
+    argNames: ["path", "content"],
   );
 
   @protected

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/project/file_node.dart' show selectedFileProvider;
 import 'package:freeidea/services/editor_service.dart';
+import 'package:freeidea/services/fs_service.dart';
 
 /// 单个编辑器 Tab 的元信息。
 class EditorTab {
@@ -95,6 +96,29 @@ class EditorTabsNotifier extends Notifier<EditorTabsState> {
     final tabs = [...state.tabs];
     tabs[i] = tabs[i].copyWith(dirty: dirty);
     state = state.copyWith(tabs: tabs);
+  }
+
+  /// 保存指定路径：回写整份缓冲文本到磁盘 → 清缓冲脏位 → 清 Tab 脏标记。
+  ///
+  /// 非脏则跳过（不产生无谓写盘），返回是否实际写入。
+  bool saveFile(String path) {
+    final i = state.tabs.indexWhere((t) => t.path == path);
+    if (i < 0) return false;
+    final tab = state.tabs[i];
+    if (!tab.dirty) return false;
+    final svc = ref.read(editorServiceProvider);
+    final text = svc.getText(tab.bufferId);
+    ref.read(fsServiceProvider).write(path, text);
+    svc.markSaved(tab.bufferId);
+    markDirty(path, false);
+    return true;
+  }
+
+  /// 保存当前激活 Tab（Ctrl+S 入口）；无激活 Tab 时为 no-op。
+  bool saveActive() {
+    final tab = state.active;
+    if (tab == null) return false;
+    return saveFile(tab.path);
   }
 }
 

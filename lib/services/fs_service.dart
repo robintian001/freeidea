@@ -49,6 +49,15 @@ class FsService {
       throw FsException('readTextHead($path) failed: $e');
     }
   }
+
+  /// 覆盖写入文本文件（不存在则创建，父目录自动建）；M2 编辑器保存使用。
+  void write(String path, String content) {
+    try {
+      writeText(path: path, content: content);
+    } catch (e) {
+      throw FsException('writeText($path) failed: $e');
+    }
+  }
 }
 
 final fsServiceProvider = Provider<FsService>((ref) => const FsService());

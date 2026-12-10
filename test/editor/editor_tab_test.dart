@@ -5,20 +5,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/project/file_node.dart';
 import 'package:freeidea/services/editor_service.dart';
+import 'package:freeidea/services/fs_service.dart';
 
 import '../support/fake_editor_service.dart';
+import '../support/fake_fs_service.dart';
 
 void main() {
   late ProviderContainer container;
   late FakeEditorService svc;
+  late FakeFsService fs;
 
   setUp(() {
     svc = FakeEditorService({
       '/a.dart': 'hello',
       '/b.dart': 'world',
     });
+    fs = FakeFsService();
     container = ProviderContainer(
-      overrides: [editorServiceProvider.overrideWithValue(svc)],
+      overrides: [
+        editorServiceProvider.overrideWithValue(svc),
+        fsServiceProvider.overrideWithValue(fs),
+      ],
     );
   });
 
@@ -90,6 +97,39 @@ void main() {
     notifier().markDirty('/a.dart', true);
     expect(state().active!.dirty, isTrue);
     notifier().markDirty('/a.dart', false);
+    expect(state().active!.dirty, isFalse);
+  });
+
+  test('saveFile writes buffer text to disk and clears dirty', () {
+    notifier().openFile('/a.dart');
+    final id = state().active!.bufferId;
+    svc.edit(id, const EditRange(0, 0, 0, 0), 'X'); // doc → 'Xhello'
+    notifier().markDirty('/a.dart', true);
+
+    expect(notifier().saveFile('/a.dart'), isTrue);
+    expect(fs.writes, [('/a.dart', 'Xhello')]);
+    expect(fs.disk['/a.dart'], 'Xhello');
+    expect(state().active!.dirty, isFalse);
+    expect(svc.saved, contains(id));
+  });
+
+  test('saveFile is a no-op when tab is not dirty', () {
+    notifier().openFile('/a.dart');
+    expect(notifier().saveFile('/a.dart'), isFalse);
+    expect(fs.writes, isEmpty);
+    expect(svc.saved, isEmpty);
+  });
+
+  test('saveActive saves the currently active tab', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart'); // active = /b.dart
+    final bId = state().active!.bufferId;
+    svc.edit(bId, const EditRange(0, 0, 0, 0), 'Z'); // doc → 'Zworld'
+    notifier().markDirty('/b.dart', true);
+
+    expect(notifier().saveActive(), isTrue);
+    expect(fs.disk['/b.dart'], 'Zworld');
+    expect(fs.writes.length, 1);
     expect(state().active!.dirty, isFalse);
   });
 }

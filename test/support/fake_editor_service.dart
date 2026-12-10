@@ -12,6 +12,7 @@ class FakeEditorService extends EditorService {
   final Map<int, bool> _dirty = {};
   final List<int> opened = [];
   final List<int> closed = [];
+  final List<int> saved = [];
 
   int _next = 1;
 
@@ -70,6 +71,12 @@ class FakeEditorService extends EditorService {
       canUndo: true,
       canRedo: false,
     );
+  }
+
+  @override
+  void markSaved(int id) {
+    saved.add(id);
+    _dirty[id] = false;
   }
 
   @override

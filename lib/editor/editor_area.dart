@@ -1,9 +1,10 @@
-// 中央编辑器区域（M2 step-3：多 Tab + buffer 驱动）。
+// 中央编辑器区域（M2 step-3：多 Tab + buffer 驱动；step-4：Ctrl/Cmd+S 保存）。
 //
 // 结构：上方真实 TabBar（每个已开文件一页，显示脏标记 ● 与关闭 ×），下方为当前激活
 // Tab 的 [CodeEditorWidget]。用 ValueKey(path) 绑定编辑器 Widget，切 Tab 时重建并从
 // Rust buffer 重新装载文本，保证内容不丢。
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/app/theme.dart';
@@ -17,22 +18,32 @@ class EditorArea extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tabs = ref.watch(editorTabsProvider);
     final active = tabs.active;
-    return Container(
-      color: IdeColors.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _TabBar(state: tabs),
-          Expanded(
-            child: active == null
-                ? const _EmptyHint()
-                : CodeEditorWidget(
-                    key: ValueKey(active.path),
-                    bufferId: active.bufferId,
-                    path: active.path,
-                  ),
-          ),
-        ],
+    final notifier = ref.read(editorTabsProvider.notifier);
+    // Ctrl/Cmd+S 保存当前激活 Tab。作为编辑器祖先，未被子控件消费的按键会气泡到此。
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
+            notifier.saveActive(),
+        const SingleActivator(LogicalKeyboardKey.keyS, meta: true): () =>
+            notifier.saveActive(),
+      },
+      child: Container(
+        color: IdeColors.background,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TabBar(state: tabs),
+            Expanded(
+              child: active == null
+                  ? const _EmptyHint()
+                  : CodeEditorWidget(
+                      key: ValueKey(active.path),
+                      bufferId: active.bufferId,
+                      path: active.path,
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
