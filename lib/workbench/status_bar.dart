@@ -19,32 +19,36 @@ class StatusBar extends ConsumerWidget {
     final tabs = ref.watch(editorTabsProvider);
     final unsaved = tabs.tabs.where((t) => t.dirty).length;
     return Container(
-      height: 25,
-      color: IdeColors.panel,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      height: IdeSpacing.statusBarHeight,
+      color: IdeColors.header,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
+              const Icon(Icons.call_split,
+                  size: 13, color: IdeColors.textSecondary),
+              const SizedBox(width: 5),
               const Text(
                 'master*',
-                style: TextStyle(fontSize: 11, color: Colors.white70),
+                style: TextStyle(fontSize: 11, color: IdeColors.textSecondary),
               ),
               if (unsaved > 0) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 const Icon(Icons.circle, size: 7, color: IdeColors.accent),
                 const SizedBox(width: 4),
                 Text(
                   '$unsaved unsaved',
-                  style: const TextStyle(fontSize: 11, color: Colors.white70),
+                  style: const TextStyle(
+                      fontSize: 11, color: IdeColors.textSecondary),
                 ),
               ],
             ],
           ),
           Text(
-            'UTF-8 | 4 spaces | $language',
-            style: const TextStyle(fontSize: 11, color: Colors.white70),
+            'UTF-8  ·  4 spaces  ·  $language',
+            style: const TextStyle(fontSize: 11, color: IdeColors.textSecondary),
           ),
         ],
       ),

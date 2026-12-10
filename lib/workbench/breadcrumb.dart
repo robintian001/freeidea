@@ -20,7 +20,7 @@ class Breadcrumb extends ConsumerWidget {
     return Container(
       height: 30,
       color: IdeColors.header,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.centerLeft,
       child: Text.rich(
         TextSpan(
@@ -30,14 +30,14 @@ class Breadcrumb extends ConsumerWidget {
                 text: segments[i],
                 style: TextStyle(
                   color: i == segments.length - 1
-                      ? Colors.white70
-                      : Colors.white60,
+                      ? IdeColors.textPrimary
+                      : IdeColors.textSecondary,
                 ),
               ),
               if (i != segments.length - 1)
                 const TextSpan(
                   text: '  ›  ',
-                  style: TextStyle(color: Colors.white30),
+                  style: TextStyle(color: IdeColors.textFaint),
                 ),
             ],
           ],

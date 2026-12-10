@@ -11,15 +11,15 @@ class Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 40,
-      color: IdeColors.panel,
+      height: IdeSpacing.toolbarHeight,
+      color: IdeColors.header,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
           _Button(icon: Icons.play_arrow, tooltip: 'Run'),
-          _Button(icon: Icons.bug_report, tooltip: 'Debug'),
-          const VerticalDivider(width: 1, thickness: 1),
-          _Button(icon: Icons.refresh, tooltip: 'Rerun'),
+          _Button(icon: Icons.bug_report_outlined, tooltip: 'Debug'),
+          const VerticalDivider(width: 12, thickness: 1, color: IdeColors.border),
+          _Button(icon: Icons.replay, tooltip: 'Rerun'),
           const Spacer(),
           _Button(icon: Icons.commit, tooltip: 'Commit'),
         ],
@@ -40,11 +40,11 @@ class _Button extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      icon: Icon(icon, size: 18, color: Colors.white70),
+      icon: Icon(icon, size: 18, color: IdeColors.textSecondary),
       tooltip: tooltip,
       // M1 暂不接真实动作；M6/M7 接入 Vcs / RunConfig 后替换为 ActionRegistry 派发。
       onPressed: () {},
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       constraints: const BoxConstraints(),
     );
   }
