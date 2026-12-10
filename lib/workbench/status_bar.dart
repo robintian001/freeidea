@@ -67,30 +67,29 @@ class _StatusBarState extends ConsumerState<StatusBar> {
 
     final tabs = ref.watch(editorTabsProvider);
     final unsaved = tabs.tabs.where((t) => t.dirty).length;
+    final ide = context.ide;
     return Container(
       height: IdeSpacing.statusBarHeight,
-      color: IdeColors.header,
+      color: ide.header,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
-              const Icon(Icons.call_split,
-                  size: 13, color: IdeColors.textSecondary),
+              Icon(Icons.call_split, size: 13, color: ide.textSecondary),
               const SizedBox(width: 5),
-              const Text(
+              Text(
                 'master*',
-                style: TextStyle(fontSize: 11, color: IdeColors.textSecondary),
+                style: TextStyle(fontSize: 11, color: ide.textSecondary),
               ),
               if (unsaved > 0) ...[
                 const SizedBox(width: 12),
-                const Icon(Icons.circle, size: 7, color: IdeColors.accent),
+                Icon(Icons.circle, size: 7, color: ide.accent),
                 const SizedBox(width: 4),
                 Text(
                   '$unsaved unsaved',
-                  style: const TextStyle(
-                      fontSize: 11, color: IdeColors.textSecondary),
+                  style: TextStyle(fontSize: 11, color: ide.textSecondary),
                 ),
               ],
             ],
@@ -152,9 +151,9 @@ class _Dot extends StatelessWidget {
   const _Dot();
 
   @override
-  Widget build(BuildContext context) => const Text(
+  Widget build(BuildContext context) => Text(
         '  ·  ',
-        style: TextStyle(fontSize: 11, color: IdeColors.textMuted),
+        style: TextStyle(fontSize: 11, color: context.ide.textMuted),
       );
 }
 
@@ -183,6 +182,7 @@ class _StatusChipState extends State<_StatusChip> {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -201,8 +201,7 @@ class _StatusChipState extends State<_StatusChip> {
                   SizedBox(
                     width: 18,
                     child: item == widget.selected
-                        ? const Icon(Icons.check,
-                            size: 14, color: IdeColors.accent)
+                        ? Icon(Icons.check, size: 14, color: ide.accent)
                         : null,
                   ),
                   Text(item),
@@ -213,13 +212,12 @@ class _StatusChipState extends State<_StatusChip> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: _hover ? IdeColors.controls : Colors.transparent,
+            color: _hover ? ide.controls : Colors.transparent,
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
             widget.label,
-            style: const TextStyle(
-                fontSize: 11, color: IdeColors.textSecondary),
+            style: TextStyle(fontSize: 11, color: ide.textSecondary),
           ),
         ),
       ),

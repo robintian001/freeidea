@@ -22,12 +22,13 @@ class SettingsDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fontSize = ref.watch(editorFontSizeProvider);
+    final ide = context.ide;
     return Dialog(
-      backgroundColor: IdeColors.header,
+      backgroundColor: ide.header,
       insetPadding: const EdgeInsets.all(24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(IdeSpacing.tabRadius),
-        side: const BorderSide(color: IdeColors.border),
+        side: BorderSide(color: ide.border),
       ),
       child: SizedBox(
         width: 440,
@@ -39,25 +40,24 @@ class SettingsDialog extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Settings',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: IdeColors.textPrimary,
+                      color: ide.textPrimary,
                     ),
                   ),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close,
-                        size: 18, color: IdeColors.textSecondary),
+                    icon: Icon(Icons.close, size: 18, color: ide.textSecondary),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
-              const Divider(color: IdeColors.borderSubtle, height: 1),
+              Divider(color: ide.borderSubtle, height: 1),
               const SizedBox(height: 14),
               const _SectionHeader('Editor'),
               _SettingRow(
@@ -104,11 +104,11 @@ class _SectionHeader extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             letterSpacing: 0.6,
             fontWeight: FontWeight.w600,
-            color: IdeColors.textMuted,
+            color: context.ide.textMuted,
           ),
         ),
       );
@@ -125,24 +125,25 @@ class _SettingRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-                fontSize: 13, color: IdeColors.textPrimary),
+  Widget build(BuildContext context) {
+    final ide = context.ide;
+    return Row(
+      children: [
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, color: ide.textPrimary),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            hint,
+            style: TextStyle(fontSize: 11, color: ide.textMuted),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              hint,
-              style:
-                  const TextStyle(fontSize: 11, color: IdeColors.textMuted),
-            ),
-          ),
-          trailing,
-        ],
-      );
+        ),
+        trailing,
+      ],
+    );
+  }
 }
 
 class _Stepper extends StatelessWidget {
@@ -152,31 +153,32 @@ class _Stepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _stepButton(Icons.remove, () => onChanged(-1)),
+        _stepButton(Icons.remove, () => onChanged(-1), ide),
         SizedBox(
           width: 44,
           child: Text(
             '$value',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 13, color: IdeColors.textPrimary),
+            style: TextStyle(fontSize: 13, color: ide.textPrimary),
           ),
         ),
-        _stepButton(Icons.add, () => onChanged(1)),
+        _stepButton(Icons.add, () => onChanged(1), ide),
       ],
     );
   }
 
-  Widget _stepButton(IconData icon, VoidCallback onTap) => IconButton(
+  Widget _stepButton(IconData icon, VoidCallback onTap, IdePalette ide) =>
+      IconButton(
         onPressed: onTap,
         tooltip: icon == Icons.remove ? 'Decrease' : 'Increase',
         iconSize: 18,
         visualDensity: VisualDensity.compact,
         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-        icon: Icon(icon, color: IdeColors.textSecondary),
+        icon: Icon(icon, color: ide.textSecondary),
       );
 }
 
@@ -186,26 +188,26 @@ class _ThemeMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return PopupMenuButton<String>(
       tooltip: 'Theme',
       enabled: true,
       offset: const Offset(0, -8),
       onSelected: (_) {},
-      itemBuilder: (context) => const [
+      itemBuilder: (context) => [
         PopupMenuItem<String>(
           value: 'dark',
           child: Row(
             children: [
               SizedBox(
                 width: 18,
-                child: Icon(Icons.check,
-                    size: 14, color: IdeColors.accent),
+                child: Icon(Icons.check, size: 14, color: ide.accent),
               ),
               Text('Dark (New UI)'),
             ],
           ),
         ),
-        PopupMenuItem<String>(
+        const PopupMenuItem<String>(
           value: 'light',
           enabled: false,
           child: Text('Light'),
@@ -214,13 +216,13 @@ class _ThemeMenu extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: IdeColors.controls,
+          color: ide.controls,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: IdeColors.borderSubtle),
+          border: Border.all(color: ide.borderSubtle),
         ),
-        child: const Text(
+        child: Text(
           'Dark (New UI)',
-          style: TextStyle(fontSize: 12, color: IdeColors.textPrimary),
+          style: TextStyle(fontSize: 12, color: ide.textPrimary),
         ),
       ),
     );

@@ -35,7 +35,7 @@ class TopMenuBar extends ConsumerWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
-      color: IdeColors.header,
+      color: context.ide.header,
       height: IdeSpacing.menuBarHeight,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       alignment: Alignment.centerLeft,
@@ -169,6 +169,7 @@ class _MenuLabelState extends State<_MenuLabel> {
   @override
   Widget build(BuildContext context) {
     // New UI：菜单项悬停出现淡色圆角块。
+    final ide = context.ide;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -178,12 +179,12 @@ class _MenuLabelState extends State<_MenuLabel> {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: _hover ? IdeColors.controls : Colors.transparent,
+          color: _hover ? ide.controls : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           widget.text,
-          style: const TextStyle(fontSize: 13, color: IdeColors.textPrimary),
+          style: TextStyle(fontSize: 13, color: ide.textPrimary),
         ),
       ),
     );
@@ -198,6 +199,7 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -205,7 +207,7 @@ class _MenuRow extends StatelessWidget {
         if (shortcut.isNotEmpty)
           Text(
             shortcut,
-            style: const TextStyle(color: IdeColors.textMuted, fontSize: 12),
+            style: TextStyle(color: ide.textMuted, fontSize: 12),
           ),
       ],
     );

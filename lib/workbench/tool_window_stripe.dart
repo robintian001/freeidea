@@ -22,7 +22,7 @@ class LeftStripe extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: IdeSpacing.stripeWidth,
-      color: IdeColors.panel,
+      color: context.ide.panel,
       child: Column(
         children: [
           const SizedBox(height: 4),
@@ -61,7 +61,7 @@ class RightStripe extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: IdeSpacing.stripeWidth,
-      color: IdeColors.panel,
+      color: context.ide.panel,
       child: Column(
         children: const [
           SizedBox(height: 4),
@@ -94,10 +94,11 @@ class _StripeIconState extends State<_StripeIcon> {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     final enabled = widget.onTap != null;
     final color = widget.selected
-        ? IdeColors.textPrimary
-        : (enabled ? IdeColors.textSecondary : IdeColors.textFaint);
+        ? ide.textPrimary
+        : (enabled ? ide.textSecondary : ide.textFaint);
     return Tooltip(
       message: widget.tooltip,
       child: InkWell(
@@ -107,10 +108,10 @@ class _StripeIconState extends State<_StripeIcon> {
           width: IdeSpacing.stripeWidth,
           height: IdeSpacing.stripeWidth,
           decoration: BoxDecoration(
-            color: _hover ? IdeColors.controls : Colors.transparent,
+            color: _hover ? ide.controls : Colors.transparent,
             border: Border(
               left: BorderSide(
-                color: widget.selected ? IdeColors.accent : Colors.transparent,
+                color: widget.selected ? ide.accent : Colors.transparent,
                 width: 2,
               ),
             ),
@@ -119,7 +120,7 @@ class _StripeIconState extends State<_StripeIcon> {
           child: Icon(
             widget.icon,
             size: 20,
-            color: widget.selected ? IdeColors.accent : color,
+            color: widget.selected ? ide.accent : color,
           ),
         ),
       ),

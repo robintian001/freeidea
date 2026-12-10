@@ -47,6 +47,7 @@ class _ResizableSplitRowState extends State<ResizableSplitRow> {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,9 +61,7 @@ class _ResizableSplitRowState extends State<ResizableSplitRow> {
             onHorizontalDragEnd: (_) => setState(() => _dragging = false),
             child: Container(
               width: widget.dividerWidth,
-              color: _dragging
-                  ? IdeColors.accent
-                  : IdeColors.panel,
+              color: _dragging ? ide.accent : ide.panel,
             ),
           ),
         ),

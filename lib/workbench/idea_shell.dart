@@ -30,7 +30,7 @@ class _IdeaShellState extends State<IdeaShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: IdeColors.background,
+      backgroundColor: context.ide.background,
       body: Column(
         children: [
           const TopMenuBar(),
@@ -71,17 +71,18 @@ class _IdeaShellState extends State<IdeaShell> {
   }
 
   Widget _buildTerminalPanel() {
+    final ide = context.ide;
     return SizedBox(
       height: 150,
       child: Column(
         children: [
           Container(
             height: IdeSpacing.toolWindowHeaderHeight,
-            decoration: const BoxDecoration(
-              color: IdeColors.header,
+            decoration: BoxDecoration(
+              color: ide.header,
               border: Border(
-                top: BorderSide(color: IdeColors.borderSubtle),
-                bottom: BorderSide(color: IdeColors.borderSubtle),
+                top: BorderSide(color: ide.borderSubtle),
+                bottom: BorderSide(color: ide.borderSubtle),
               ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -92,23 +93,22 @@ class _IdeaShellState extends State<IdeaShell> {
                 const Spacer(),
                 InkWell(
                   onTap: () => setState(() => _showTerminal = false),
-                  child: const Icon(Icons.close,
-                      size: 15, color: IdeColors.textMuted),
+                  child: Icon(Icons.close, size: 15, color: ide.textMuted),
                 ),
               ],
             ),
           ),
           Expanded(
             child: Container(
-              color: IdeColors.background,
+              color: ide.background,
               padding: const EdgeInsets.all(8),
-              child: const DefaultTextStyle(
+              child: DefaultTextStyle(
                 style: TextStyle(
                   fontFamily: IdeFonts.editor,
                   fontSize: 12,
-                  color: IdeColors.textSecondary,
+                  color: ide.textSecondary,
                 ),
-                child: Column(
+                child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('\$ cargo run'),
@@ -117,7 +117,6 @@ class _IdeaShellState extends State<IdeaShell> {
                     SizedBox(height: 4),
                     Text(
                       '(Placeholder. Real PTY arrives in M3.)',
-                      style: TextStyle(color: IdeColors.textFaint),
                     ),
                   ],
                 ),
@@ -139,6 +138,7 @@ class _TerminalTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return Padding(
       padding: const EdgeInsets.only(right: 14),
       child: Column(
@@ -148,14 +148,13 @@ class _TerminalTab extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              color:
-                  selected ? IdeColors.textPrimary : IdeColors.textSecondary,
+              color: selected ? ide.textPrimary : ide.textSecondary,
             ),
           ),
           const SizedBox(height: 3),
           Container(
             height: 2,
-            color: selected ? IdeColors.accent : Colors.transparent,
+            color: selected ? ide.accent : Colors.transparent,
           ),
         ],
       ),

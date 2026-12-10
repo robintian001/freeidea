@@ -17,9 +17,10 @@ class Breadcrumb extends ConsumerWidget {
     final root = ref.watch(projectRootProvider);
     final selected = ref.watch(selectedFileProvider);
     final segments = _computeSegments(root, selected);
+    final ide = context.ide;
     return Container(
       height: 30,
-      color: IdeColors.header,
+      color: ide.header,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       alignment: Alignment.centerLeft,
       child: Text.rich(
@@ -30,14 +31,14 @@ class Breadcrumb extends ConsumerWidget {
                 text: segments[i],
                 style: TextStyle(
                   color: i == segments.length - 1
-                      ? IdeColors.textPrimary
-                      : IdeColors.textSecondary,
+                      ? ide.textPrimary
+                      : ide.textSecondary,
                 ),
               ),
               if (i != segments.length - 1)
-                const TextSpan(
+                TextSpan(
                   text: '  ›  ',
-                  style: TextStyle(color: IdeColors.textFaint),
+                  style: TextStyle(color: ide.textFaint),
                 ),
             ],
           ],
