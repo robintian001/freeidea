@@ -492,4 +492,49 @@ void main() {
     expect(find.text('Settings'), findsNothing);
     expect(container.read(editorFontSizeProvider), 14.0);
   });
+
+  testWidgets('Settings theme switch flips dark/light live', (tester) async {
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    // 默认深色。
+    expect(container.read(themeModeProvider), ThemeMode.dark);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    expect(
+      Theme.of(tester.element(find.byType(EditorArea))).brightness,
+      Brightness.dark,
+    );
+
+    // 齿轮→Settings→展开主题下拉→选 Light。
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Dark (New UI)'), findsOneWidget);
+    await tester.tap(find.text('Dark (New UI)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+
+    // provider + MaterialApp + 当前主题亮度均切为 light。
+    expect(container.read(themeModeProvider), ThemeMode.light);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.light,
+    );
+    expect(
+      Theme.of(tester.element(find.byType(EditorArea))).brightness,
+      Brightness.light,
+    );
+  });
 }

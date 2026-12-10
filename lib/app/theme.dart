@@ -1,73 +1,18 @@
 // 工作台主题 token（单一真源）。
 //
 // 约定（见 AGENTS.md）：组件里禁止出现 `Color(0xFF...)` 十六进制字面量，
-// 一律引用这里的语义 token；间距/字号走 token。做 light/dark 切换或换主题时，
-// 只需改本文件。
+// 颜色一律走 `context.ide.xxx`（[IdePalette]，随 light/dark 切换），间距/字号走
+// [IdeSpacing] / [IdeFonts] token。做 light/dark 切换或换主题时，只需改本文件。
 //
-// 色板对齐 IntelliJ IDEA「New UI」默认深色主题（2024/2025）：
-// 极深窗口底 + 冷灰面板 + 品牌蓝强调 + 圆角紧凑 chrome。
+// 色板对齐 IntelliJ IDEA「New UI」（2024/2025）：
+// 深色为极深窗口底 + 冷灰面板 + 品牌蓝强调 + 圆角紧凑 chrome；浅色为初版近似值。
 import 'package:flutter/material.dart';
 
-/// 语义颜色 token。命名按用途而非色值，避免"红色按钮"式误用。
-class IdeColors {
-  const IdeColors._();
-
-  /// 编辑器 / 窗口背景（最深，New UI #1E1F22）。
-  static const Color background = Color(0xFF1E1F22);
-
-  /// 工具窗口 / 左右侧栏背景（New UI #26282B）。
-  static const Color panel = Color(0xFF26282B);
-
-  /// 次级头部：菜单栏 / 工具栏 / Tab 条 / 状态栏 / 面包屑底（New UI #2B2D30）。
-  static const Color header = Color(0xFF2B2D30);
-
-  /// 输入框 / 悬停块 / 控件底（New UI #393B40）。
-  static const Color controls = Color(0xFF393B40);
-
-  /// 区域分隔边框（New UI #4B4E52）。
-  static const Color border = Color(0xFF4B4E52);
-
-  /// 更弱的内部分隔线（New UI #393B3D）。
-  static const Color borderSubtle = Color(0xFF393B3D);
-
-  /// 强调色 / primary（New UI 品牌蓝 #3574F0）。
-  static const Color accent = Color(0xFF3574F0);
-
-  /// 强调色悬停 / 链接（New UI #4D8EF7）。
-  static const Color accentHover = Color(0xFF4D8EF7);
-
-  /// 列表 / 树选中行背景（New UI 聚焦选中蓝 #2C4A78）。
-  static const Color selection = Color(0xFF2C4A78);
-
-  /// 非聚焦选中行背景。
-  static const Color selectionInactive = Color(0xFF3A3D41);
-
-  /// 文件夹图标色（New UI 已去黄，改冷灰蓝 #7CA0CF）。
-  static const Color folder = Color(0xFF7CA0CF);
-
-  /// 编辑器当前行高亮底（New UI 深色下极淡提亮）。
-  static const Color currentLine = Color(0xFF26282E);
-
-  /// 编辑器行号（非活动行）色。
-  static const Color gutter = Color(0xFF606366);
-
-  /// 编辑器当前行行号 / 强调前景色。
-  static const Color gutterActive = Color(0xFFA9ACB1);
-
-  // 文本色：New UI 近白前景 + 分级灰阶。
-  static const Color textPrimary = Color(0xFFDFE1E5);
-  static const Color textSecondary = Color(0xFFA9ACB1);
-  static const Color textMuted = Color(0xFF7A7E85);
-  static const Color textFaint = Color(0xFF565A5F);
-  static const Color textOnSelection = Color(0xFFFFFFFF);
-}
-
-/// 可切换的主题色板（ThemeExtension）。
+/// 可切换的主题色板（ThemeExtension）——工作台颜色的单一真源。
 ///
-/// [IdeColors] 是编译期常量、只能表达一套深色；做 light/dark 切换必须改走
-/// ThemeExtension，从 `Theme.of(context)` 取当前色板。这里提供 [IdePalette.dark]
-/// （与 [IdeColors] 同值，保证迁移期间行为不变）和 [IdePalette.light]（初版，
-/// 精确色值待 A 轨并排微调）。迁移完成后 [IdeColors] 将被删除。
+/// 命名按用途而非色值，避免"红色按钮"式误用。提供 [IdePalette.dark]（New UI 深色）
+/// 与 [IdePalette.light]（New UI 浅色初版，精确色值待 A 轨并排微调）。做 light/dark
+/// 切换时组件从 `Theme.of(context)` 取当前色板，故不写死颜色常量。
 ///
 /// 取用：`context.ide.textPrimary`（见 [IdePaletteContext]）。
 @immutable
@@ -114,7 +59,7 @@ class IdePalette extends ThemeExtension<IdePalette> {
   final Color textFaint;
   final Color textOnSelection;
 
-  /// New UI Dark——与 [IdeColors] 逐一对齐，迁移期间行为不变。
+  /// New UI Dark——对齐 IDEA 默认深色主题。
   static const IdePalette dark = IdePalette(
     background: Color(0xFF1E1F22),
     panel: Color(0xFF26282B),

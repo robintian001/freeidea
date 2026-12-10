@@ -1,8 +1,8 @@
 // Settings 对话框（M2.5 体验打磨，New UI 观感）。
 //
-// 当前为“交互壳 + 一项真生效”：编辑器字号通过 editorFontSizeProvider 即时驱动编辑器；
-// 主题切换仅列出 Dark（Light 位置保留、置灰待后续 light token 落地）。设置不写盘，
-// 重启回落默认。入口见左侧工具窗口条底部的设置齿轮。
+// 两项真生效：编辑器字号通过 editorFontSizeProvider 即时驱动编辑器；主题 Dark/Light
+// 通过 themeModeProvider 即时驱动 MaterialApp.themeMode。设置不写盘，重启回落默认。
+// 入口见左侧工具窗口条底部的设置齿轮。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,7 +76,7 @@ class SettingsDialog extends ConsumerWidget {
               const _SectionHeader('Appearance'),
               _SettingRow(
                 label: 'Theme',
-                hint: 'Light 主题即将推出',
+                hint: 'Dark / Light 即时切换（不写盘）',
                 trailing: const _ThemeMenu(),
               ),
               const SizedBox(height: 20),
@@ -182,18 +182,23 @@ class _Stepper extends StatelessWidget {
       );
 }
 
-/// 主题下拉：仅 Dark 可选，Light 置灰保留位置（待 light token）。
-class _ThemeMenu extends StatelessWidget {
+/// 主题下拉：Dark / Light 均可选，当前项打勾；选中即写 themeModeProvider。
+class _ThemeMenu extends ConsumerWidget {
   const _ThemeMenu();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ide = context.ide;
+    final mode = ref.watch(themeModeProvider);
+    final isLight = mode == ThemeMode.light;
+    final currentLabel = isLight ? 'Light' : 'Dark (New UI)';
     return PopupMenuButton<String>(
       tooltip: 'Theme',
-      enabled: true,
       offset: const Offset(0, -8),
-      onSelected: (_) {},
+      onSelected: (v) {
+        ref.read(themeModeProvider.notifier).state =
+            v == 'light' ? ThemeMode.light : ThemeMode.dark;
+      },
       itemBuilder: (context) => [
         PopupMenuItem<String>(
           value: 'dark',
@@ -201,16 +206,27 @@ class _ThemeMenu extends StatelessWidget {
             children: [
               SizedBox(
                 width: 18,
-                child: Icon(Icons.check, size: 14, color: ide.accent),
+                child: !isLight
+                    ? Icon(Icons.check, size: 14, color: ide.accent)
+                    : null,
               ),
-              Text('Dark (New UI)'),
+              const Text('Dark (New UI)'),
             ],
           ),
         ),
-        const PopupMenuItem<String>(
+        PopupMenuItem<String>(
           value: 'light',
-          enabled: false,
-          child: Text('Light'),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 18,
+                child: isLight
+                    ? Icon(Icons.check, size: 14, color: ide.accent)
+                    : null,
+              ),
+              const Text('Light'),
+            ],
+          ),
         ),
       ],
       child: Container(
@@ -221,7 +237,7 @@ class _ThemeMenu extends StatelessWidget {
           border: Border.all(color: ide.borderSubtle),
         ),
         child: Text(
-          'Dark (New UI)',
+          currentLabel,
           style: TextStyle(fontSize: 12, color: ide.textPrimary),
         ),
       ),
