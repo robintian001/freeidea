@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/editor/editor_area.dart';
 import 'package:freeidea/project/project_view.dart';
+import 'package:freeidea/workbench/terminal_panel.dart';
 
 import 'breadcrumb.dart';
 import 'menu_bar.dart';
@@ -101,26 +102,7 @@ class _IdeaShellState extends State<IdeaShell> {
           Expanded(
             child: Container(
               color: ide.background,
-              padding: const EdgeInsets.all(8),
-              child: DefaultTextStyle(
-                style: TextStyle(
-                  fontFamily: IdeFonts.editor,
-                  fontSize: 12,
-                  color: ide.textSecondary,
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('\$ cargo run'),
-                    Text('Compiling freeidea v0.1.0...'),
-                    Text('Finished dev [unoptimized + debuginfo] target(s)'),
-                    SizedBox(height: 4),
-                    Text(
-                      '(Placeholder. Real PTY arrives in M3.)',
-                    ),
-                  ],
-                ),
-              ),
+              child: const TerminalPanel(),
             ),
           ),
         ],

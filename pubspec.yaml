@@ -36,6 +36,7 @@ dependencies:
   flutter_riverpod: ^2.5.1   # 服务图 / DI / 异步 provider
   hooks_riverpod: ^2.5.1     # HookWidget + Riverpod 集成
   flutter_svg: ^2.0.0        # 文件类型彩色矢量图标（New UI 观感），见 assets/icons/filetypes/
+  xterm: ^4.0.0             # M3 集成终端渲染（VT100/ANSI 仿真），配合 Rust portable-pty
   collection: ^1.18.0        # 工具集合（UnmodifiableListView 等）
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

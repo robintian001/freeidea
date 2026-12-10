@@ -290,7 +290,10 @@ mod tests {
         assert!(file_exists(f.clone()));
         assert_eq!(read_text_head(f.clone(), 10).unwrap(), "");
         // 已存在再建应报错，不覆盖。
-        assert!(create_file(f).is_err(), "create_file on existing must error");
+        assert!(
+            create_file(f).is_err(),
+            "create_file on existing must error"
+        );
     }
 
     #[test]

@@ -69,11 +69,11 @@
 
 ---
 
-## M3 终端 —— ⬜ 未开始（打磨告一段落后启动）
-- [ ] Rust 侧 `terminal` 引 portable-pty，起 PTY 会话
-- [ ] frb Stream 把 PTY 输出以字节流推给 Dart
-- [ ] Dart 侧引 xterm.dart 渲染，替换现占位 Terminal 面板
-- [ ] 多终端 Tab、cwd 跟随项目根、resize 回传
+## M3 终端 —— 🟨 进行中（单终端已跑通）
+- [x] Rust 侧 `terminal` 引 portable-pty，起 PTY 会话（`terminal/mod.rs` 全局注册表 + reader 线程 → mpsc；`$SHELL`/`/bin/sh`，`TERM=xterm-256color`；cargo 集成测起 sh 验回读）
+- [x] frb Stream 把 PTY 输出以字节流推给 Dart（`api/terminal.rs` 用 `StreamSink<TerminalChunk>`→Dart `Stream<Uint8List>`；首次引入 async/stream，已重跑 codegen）
+- [x] Dart 侧引 xterm.dart 渲染，替换现占位 Terminal 面板（`xterm: ^4.0.0`，3.5.0 与本 SDK 的 KeyEvent API 不兼容；`terminal_service.dart` 可 fake 包装；`terminal_panel.dart` utf8 流式解码喂 `Terminal.write`）
+- [ ] 多终端 Tab（待做）；cwd 跟随项目根 ✓（`projectRootProvider`）、resize 回传 ✓（`terminal.onResize`→`service.resize`）
 
 ## M4 PSI + 语法高亮 —— ⬜
 - [ ] `psi`/`lang`/`index` 引 tree-sitter，按语言解析

@@ -19,7 +19,7 @@ Widget fileTypeIcon(String name, {double size = 16}) {
     height: size,
     allowDrawingOutsideViewBox: false,
     // 资源缺失 / 解析失败时占位而非抛异常，保证树与 Tab 不崩。
-    errorBuilder: (_, __, ___) => SizedBox(width: size, height: size),
+    errorBuilder: (_, _, _) => SizedBox(width: size, height: size),
   );
 }
 
