@@ -5,6 +5,7 @@
 
 import 'api/buffer.dart';
 import 'api/fs.dart';
+import 'api/psi.dart';
 import 'api/simple.dart';
 import 'api/terminal.dart';
 
@@ -48,16 +49,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileNode dco_decode_file_node(dynamic raw);
 
   @protected
+  HighlightKind dco_decode_highlight_kind(dynamic raw);
+
+  @protected
+  HighlightSpan dco_decode_highlight_span(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
   List<FileNode> dco_decode_list_file_node(dynamic raw);
 
   @protected
+  List<HighlightSpan> dco_decode_list_highlight_span(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
 
   @protected
   BufferEditMeta? dco_decode_opt_box_autoadd_buffer_edit_meta(dynamic raw);
@@ -103,16 +119,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FileNode sse_decode_file_node(SseDeserializer deserializer);
 
   @protected
+  HighlightKind sse_decode_highlight_kind(SseDeserializer deserializer);
+
+  @protected
+  HighlightSpan sse_decode_highlight_span(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
   List<FileNode> sse_decode_list_file_node(SseDeserializer deserializer);
 
   @protected
+  List<HighlightSpan> sse_decode_list_highlight_span(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   BufferEditMeta? sse_decode_opt_box_autoadd_buffer_edit_meta(
@@ -133,9 +166,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
-
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
   void sse_encode_AnyhowException(
@@ -171,10 +201,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_file_node(FileNode self, SseSerializer serializer);
 
   @protected
+  void sse_encode_highlight_kind(HighlightKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_highlight_span(HighlightSpan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_file_node(List<FileNode> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_highlight_span(
+    List<HighlightSpan> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
@@ -184,6 +229,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Uint8List self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_buffer_edit_meta(
@@ -205,9 +253,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
 }
 
 // Section: wire_class
