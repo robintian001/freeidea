@@ -7,6 +7,7 @@
 //
 // 断言刻意只覆盖文案，不锁死布局尺寸，方便后续视觉微调。
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freeidea/app/freeidea_app.dart';
@@ -354,5 +355,62 @@ void main() {
 
     // 文本回到原始内容，证明菜单确实派发到激活编辑器。
     expect(controller.text, original);
+  });
+
+  testWidgets('Tab context menu closes other / all tabs', (tester) async {
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() {}',
+      '/fake/root/pubspec.yaml': 'name: freeidea',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    // 打开两个文件：pubspec.yaml（根级直接可见）+ lib/main.dart。
+    await tester.tap(find.text('pubspec.yaml'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    expect(container.read(editorTabsProvider).tabs.length, 2);
+
+    // 右键 main.dart Tab → Close Other Tabs → 仅剩 main.dart。
+    await tester.tap(
+      find.descendant(
+          of: find.byType(EditorArea), matching: find.text('main.dart')),
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Close Other Tabs'), findsOneWidget);
+    await tester.tap(find.text('Close Other Tabs'));
+    await tester.pumpAndSettle();
+    var state = container.read(editorTabsProvider);
+    expect(state.tabs.length, 1);
+    expect(state.active!.path, '/fake/root/lib/main.dart');
+
+    // 重新打开 pubspec.yaml，再右键 → Close All Tabs → 清空。
+    await tester.tap(find.text('pubspec.yaml'));
+    await tester.pumpAndSettle();
+    expect(container.read(editorTabsProvider).tabs.length, 2);
+    await tester.tap(
+      find.descendant(
+          of: find.byType(EditorArea), matching: find.text('pubspec.yaml')),
+      buttons: kSecondaryButton,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Close All Tabs'));
+    await tester.pumpAndSettle();
+    expect(container.read(editorTabsProvider).tabs, isEmpty);
   });
 }

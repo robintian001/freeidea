@@ -58,9 +58,9 @@
 
 ## 当前主攻：视觉 / 体验打磨（不开新里程碑，先把已有一亩三分地做精细）
 > 排序原则：先做"每天用得到、能立刻体感像 IDEA"的；每个都是独立小步。
-- [ ] 并排目测微调：New UI 色值/条高/字距（依赖用户真机对比反馈，随时插单，改动仅 token）
+- [ ] 并排目测微调：New UI 色值/条高/字距（⏳ 用户周末处理，随时插单，改动仅 token）
 - [x] Find/Replace 基础版：编辑器内查找高亮 + 逐个/全部替换，Edit 菜单 Find.../Replace... 接真（复用 re_editor CodeFindController，Ctrl+F/H/Esc 内置，New UI 自绘栏）
-- [ ] Tab 右键菜单：关闭其它 / 关闭右侧 / 全部关闭
+- [x] Tab 右键菜单：Close / Close Other Tabs / Close Tabs to the Right / Close All Tabs（showMenu 避开主击手势；notifier 新增 closeOthers/closeRight/closeAll）
 - [ ] 项目视图右键菜单：新建文件/目录、删除、重命名（依赖 fs 写/删接口，需扩 `api/fs.rs`）
 - [ ] 状态栏交互壳：编码 / 缩进 / 语言 做成可点下拉（动作先占位）
 - [ ] Settings 对话框壳：预留主题切换（light/dark）、编辑器字号等（先 UI 骨架 + 少量生效项）

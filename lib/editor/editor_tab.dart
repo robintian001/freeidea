@@ -138,6 +138,31 @@ class EditorTabsNotifier extends Notifier<EditorTabsState> {
     if (state.activeIndex < 0) return;
     closeAt(state.activeIndex);
   }
+
+  /// 关闭除 [index] 外的所有 Tab（Tab 右键 → Close Other Tabs）。
+  /// 先激活目标，再降序删除其余，保证待删索引不因删除而错位。
+  void closeOthers(int index) {
+    if (index < 0 || index >= state.tabs.length) return;
+    setActive(index);
+    for (var i = state.tabs.length - 1; i >= 0; i--) {
+      if (i != index) closeAt(i);
+    }
+  }
+
+  /// 关闭 [index] 右侧的所有 Tab（Tab 右键 → Close Tabs to the Right）。
+  void closeRight(int index) {
+    if (index < 0 || index >= state.tabs.length) return;
+    for (var i = state.tabs.length - 1; i > index; i--) {
+      closeAt(i);
+    }
+  }
+
+  /// 关闭所有 Tab（Tab 右键 → Close All Tabs）。
+  void closeAll() {
+    for (var i = state.tabs.length - 1; i >= 0; i--) {
+      closeAt(i);
+    }
+  }
 }
 
 extension on EditorTabsState {

@@ -90,6 +90,9 @@ class _TabBar extends ConsumerWidget {
                       active: i == state.activeIndex,
                       onTap: () => notifier.setActive(i),
                       onClose: () => notifier.closeAt(i),
+                      onCloseOthers: () => notifier.closeOthers(i),
+                      onCloseRight: () => notifier.closeRight(i),
+                      onCloseAll: notifier.closeAll,
                     ),
                 ],
               ),
@@ -103,12 +106,18 @@ class _Tab extends StatefulWidget {
   final bool active;
   final VoidCallback onTap;
   final VoidCallback onClose;
+  final VoidCallback onCloseOthers;
+  final VoidCallback onCloseRight;
+  final VoidCallback onCloseAll;
 
   const _Tab({
     required this.tab,
     required this.active,
     required this.onTap,
     required this.onClose,
+    required this.onCloseOthers,
+    required this.onCloseRight,
+    required this.onCloseAll,
   });
 
   @override
@@ -117,6 +126,34 @@ class _Tab extends StatefulWidget {
 
 class _TabState extends State<_Tab> {
   bool _hover = false;
+
+  /// Tab 右键菜单（IDEA 风格）：Close / Close Other Tabs / Close Tabs to the Right / Close All Tabs。
+  /// 用 showMenu 而非 PopupMenuButton，避免与主击激活 Tab 的手势冲突。
+  Future<void> _showContextMenu(Offset globalPosition) async {
+    final action = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(
+          globalPosition.dx, globalPosition.dy, globalPosition.dx + 1, globalPosition.dy + 1),
+      items: const [
+        PopupMenuItem<String>(value: 'close', child: Text('Close')),
+        PopupMenuItem<String>(
+            value: 'others', child: Text('Close Other Tabs')),
+        PopupMenuItem<String>(
+            value: 'right', child: Text('Close Tabs to the Right')),
+        PopupMenuItem<String>(value: 'all', child: Text('Close All Tabs')),
+      ],
+    );
+    switch (action) {
+      case 'close':
+        widget.onClose();
+      case 'others':
+        widget.onCloseOthers();
+      case 'right':
+        widget.onCloseRight();
+      case 'all':
+        widget.onCloseAll();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,9 +165,11 @@ class _TabState extends State<_Tab> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
-      child: InkWell(
-        onTap: widget.onTap,
-        child: Container(
+      child: GestureDetector(
+        onSecondaryTapDown: (d) => _showContextMenu(d.globalPosition),
+        child: InkWell(
+          onTap: widget.onTap,
+          child: Container(
           height: IdeSpacing.tabBarHeight,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
@@ -174,6 +213,7 @@ class _TabState extends State<_Tab> {
                 const Icon(Icons.circle, size: 8, color: IdeColors.accent),
             ],
           ),
+        ),
         ),
       ),
     );
