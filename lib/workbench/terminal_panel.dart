@@ -118,6 +118,12 @@ class TerminalTabView extends StatelessWidget {
       session.model,
       autofocus: focused,
       theme: _terminalTheme(context.ide),
+      // 主字体 JetBrainsMono（与编辑器一致），CJK 回退到内嵌 WenQuanYi Micro Hei，
+      // 覆盖 xterm 默认回退表（那表里的系统 CJK 字体本机并未安装 → 中文豆腐块）。
+      textStyle: TerminalStyle(
+        fontFamily: IdeFonts.editor,
+        fontFamilyFallback: <String>[...IdeFonts.cjkFallback, 'monospace'],
+      ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     );
   }
