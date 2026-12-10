@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:re_editor/re_editor.dart';
 
+import 'package:freeidea/app/settings.dart';
 import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/editor/find_bar.dart';
@@ -113,19 +114,22 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
 
   @override
   Widget build(BuildContext context) {
+    // 监听设置字号，改了即时重建编辑器（行号栏同步）。
+    final fontSize = ref.watch(editorFontSizeProvider);
     return Container(
       color: IdeColors.background,
       child: CodeEditor(
         controller: _controller,
-        indicatorBuilder: _buildIndicator,
+        indicatorBuilder: (context, controller, chunkController, notifier) =>
+            _buildIndicator(controller, notifier, fontSize),
         findController: _findController,
         findBuilder: (context, findController, readonly) => IdeaFindBar(
           controller: findController,
           readOnly: readonly,
         ),
-        style: const CodeEditorStyle(
+        style: CodeEditorStyle(
           fontFamily: IdeFonts.editor,
-          fontSize: IdeFonts.editorSize,
+          fontSize: fontSize,
           fontHeight: IdeFonts.editorLineHeight,
           textColor: IdeColors.textPrimary,
           backgroundColor: IdeColors.background,
@@ -140,10 +144,9 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
 
   /// New UI 行号栏：编辑器底色 + 冷灰行号（当前行提亮），右侧靠 highlightColor 区分当前行。
   Widget _buildIndicator(
-    BuildContext context,
     CodeLineEditingController controller,
-    CodeChunkController chunkController,
     CodeIndicatorValueNotifier notifier,
+    double fontSize,
   ) {
     return Container(
       color: IdeColors.background,
@@ -153,15 +156,15 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
         controller: controller,
         notifier: notifier,
         minNumberCount: 2,
-        textStyle: const TextStyle(
+        textStyle: TextStyle(
           fontFamily: IdeFonts.editor,
-          fontSize: IdeFonts.editorSize,
+          fontSize: fontSize,
           height: IdeFonts.editorLineHeight,
           color: IdeColors.gutter,
         ),
-        focusedTextStyle: const TextStyle(
+        focusedTextStyle: TextStyle(
           fontFamily: IdeFonts.editor,
-          fontSize: IdeFonts.editorSize,
+          fontSize: fontSize,
           height: IdeFonts.editorLineHeight,
           color: IdeColors.gutterActive,
         ),

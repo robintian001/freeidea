@@ -10,7 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:re_editor/re_editor.dart' show CodeEditor;
 import 'package:freeidea/app/freeidea_app.dart';
+import 'package:freeidea/app/settings.dart';
 import 'package:freeidea/editor/code_editor.dart';
 import 'package:freeidea/editor/editor_area.dart';
 import 'package:freeidea/editor/editor_tab.dart';
@@ -440,5 +442,54 @@ void main() {
     // 标签更新为 UTF-16，UTF-8 不再可见。
     expect(find.text('UTF-16'), findsOneWidget);
     expect(find.text('UTF-8'), findsNothing);
+  });
+
+  testWidgets('Settings dialog changes editor font size live', (tester) async {
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() {}',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    // 默认字号 13。
+    expect(
+      tester.widget<CodeEditor>(find.byType(CodeEditor)).style!.fontSize,
+      13.0,
+    );
+
+    // 点左侧条设置齿轮→弹出 Settings。
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Font size'), findsOneWidget);
+
+    // 点 + 增字号→编辑器 style 即时变化。
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CodeEditor>(find.byType(CodeEditor)).style!.fontSize,
+      14.0,
+    );
+    expect(container.read(editorFontSizeProvider), 14.0);
+
+    // Done 关闭后设置仍持久（不回落）。
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
+    expect(container.read(editorFontSizeProvider), 14.0);
   });
 }

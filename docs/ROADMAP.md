@@ -63,7 +63,7 @@
 - [x] Tab 右键菜单：Close / Close Other Tabs / Close Tabs to the Right / Close All Tabs（showMenu 避开主击手势；notifier 新增 closeOthers/closeRight/closeAll）
 - [ ] 项目视图右键菜单：新建文件/目录、删除、重命名（依赖 fs 写/删接口，需扩 `api/fs.rs`）
 - [x] 状态栏交互壳：编码 / 缩进 / 语言 拆为三个可点片段，弹 New UI 下拉（选中更新标签；真实副作用待 M4/M5）
-- [ ] Settings 对话框壳：预留主题切换（light/dark）、编辑器字号等（先 UI 骨架 + 少量生效项）
+- [x] Settings 对话框壳：左侧条齿轮弹出 New UI 设置窗；编辑器字号真接（editorFontSizeProvider → code_editor 即时重建 style）；主题 Dark 选中/Light 置灰留位
 - [ ] `(可选)` light 主题第二套 token（与 dark 并存，可切换）
 - [ ] `(可选)` 真 JetBrains 风格文件类型 SVG 图标集（替换现 Material 近似）
 

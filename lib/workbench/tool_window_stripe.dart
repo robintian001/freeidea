@@ -4,6 +4,7 @@
 // 左侧指示条。右侧仅做占位（Commit / 问题视图等留待后续里程碑接入）。
 import 'package:flutter/material.dart';
 
+import 'package:freeidea/app/settings_dialog.dart';
 import 'package:freeidea/app/theme.dart';
 
 /// 左侧工具窗口条。当前仅 [onProjectTap] 接真实折叠逻辑，其余为占位（disabled）。
@@ -40,9 +41,10 @@ class LeftStripe extends StatelessWidget {
             tooltip: 'Bookmarks',
           ),
           const Spacer(),
-          const _StripeIcon(
+          _StripeIcon(
             icon: Icons.settings_outlined,
             tooltip: 'Settings',
+            onTap: () => showSettingsDialog(context),
           ),
           const SizedBox(height: 4),
         ],
