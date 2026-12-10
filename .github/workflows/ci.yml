@@ -70,7 +70,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
       - run: flutter pub get
       - name: install flutter_rust_bridge_codegen
-        run: cargo install flutter_rust_bridge_codegen --version 2.13.1 --locked
+        run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
       # 重新生成后，若 rust/src/frb_generated.rs 或 lib/src/rust/** 与提交不一致则 fail。
       # 落实 AGENTS.md 硬约定："改了 rust/src/api/** 必须重跑 codegen 并提交生成物"。
       - name: regenerate bindings

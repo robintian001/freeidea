@@ -9,8 +9,9 @@
 //! M2 的 `buffer` 会基于 ropey 维护文本，[LineIndex] 从文档快照构建后即可复用；
 //! 本模块只依赖 `&str`，好让 buffer 尚未落地前也能独立测试。
 
-// 地基先于消费者落地：以下类型/方法将在 M2 step-2 的 buffer 中被使用，
-// 当前 `core` 为 pub(crate) 会触发 dead_code；buffer 接入后可移除此豁免。
+// 坐标类型与行内换算已被 M2 buffer 使用；[LineIndex] 作为全文 UTF-16 offset
+// 换算的备用能力保留（索引/搜索等后续里程碑会用到）。`core` 为 pub(crate)，
+// 未接入的部分会触发 dead_code，故整模块暂豁免。
 #![allow(dead_code)]
 
 /// 一个文本位置：0-based 行 + UTF-16 列（从该行起始算）。
@@ -152,6 +153,35 @@ impl LineIndex {
     }
 }
 
+/// 把某行内的 **UTF-16 列** 转成该行内的 **char 偏移**（对接 ropey 的 char 索引）。
+///
+/// 若列落在代理对（非 BMP 码点）中间，向前夹到该码点起始，保证不拆分码点。
+/// 列超过行实际长度时返回整行 char 数（调用方应先按行长夹取）。
+pub fn utf16_col_to_char(line: &str, col_utf16: u32) -> usize {
+    let mut utf16 = 0u32;
+    let mut chars = 0usize;
+    for ch in line.chars() {
+        if utf16 >= col_utf16 {
+            break;
+        }
+        let w = ch.len_utf16() as u32;
+        if utf16 + w > col_utf16 {
+            break; // 落在代理对中间，停在前一个码点边界
+        }
+        utf16 += w;
+        chars += 1;
+    }
+    chars
+}
+
+/// 把某行内的 **char 偏移** 转成 **UTF-16 列**。`char_idx` 超过行长时返回整行列数。
+pub fn char_to_utf16_col(line: &str, char_idx: usize) -> u32 {
+    line.chars()
+        .take(char_idx)
+        .map(|c| c.len_utf16() as u32)
+        .sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -241,5 +271,36 @@ mod tests {
         assert_eq!(idx.line_len_utf16(0), Some(0));
         assert_eq!(idx.utf16_to_pos(0), TextPos::new(0, 0));
         assert_eq!(idx.pos_to_utf16(TextPos::new(0, 0)), Some(0));
+    }
+
+    #[test]
+    fn utf16_col_to_char_bmp() {
+        assert_eq!(utf16_col_to_char("hello", 0), 0);
+        assert_eq!(utf16_col_to_char("hello", 3), 3);
+        assert_eq!(utf16_col_to_char("hello", 5), 5);
+        // 超列夹到行尾
+        assert_eq!(utf16_col_to_char("hello", 9), 5);
+    }
+
+    #[test]
+    fn utf16_col_to_char_surrogate_aware() {
+        // "a😀b": 😀 占 2 个 UTF-16 单元（列 1、2）。
+        assert_eq!(utf16_col_to_char("a😀b", 0), 0);
+        assert_eq!(utf16_col_to_char("a😀b", 1), 1); // emoji 前
+        assert_eq!(utf16_col_to_char("a😀b", 2), 1); // 落在代理对中间→夹到码点前
+        assert_eq!(utf16_col_to_char("a😀b", 3), 2); // emoji 后
+        assert_eq!(utf16_col_to_char("a😀b", 4), 3); // 'b' 后
+    }
+
+    #[test]
+    fn char_to_utf16_col_matches_inverse() {
+        assert_eq!(char_to_utf16_col("hello", 3), 3);
+        assert_eq!(char_to_utf16_col("a😀b", 2), 3); // a(1)+😀(2)
+        assert_eq!(char_to_utf16_col("a😀b", 3), 4);
+        // 往返：char 偏移 → utf16 列 → char 偏移 应一致（对齐码点边界）
+        for c in 0..=3 {
+            let col = char_to_utf16_col("a😀b", c);
+            assert_eq!(utf16_col_to_char("a😀b", col), c);
+        }
     }
 }

@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/buffer.dart';
 import 'api/fs.dart';
 import 'api/simple.dart';
 
@@ -70,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2067909742;
+  int get rustContentHash => 65400946;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -82,6 +83,41 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  bool crateApiBufferBufferClose({required PlatformInt64 id});
+
+  BufferEditMeta crateApiBufferBufferEdit({
+    required PlatformInt64 id,
+    required int startLine,
+    required int startCol,
+    required int endLine,
+    required int endCol,
+    required String newText,
+  });
+
+  String crateApiBufferBufferGetRange({
+    required PlatformInt64 id,
+    required int startLine,
+    required int startCol,
+    required int endLine,
+    required int endCol,
+  });
+
+  String crateApiBufferBufferGetText({required PlatformInt64 id});
+
+  bool crateApiBufferBufferIsDirty({required PlatformInt64 id});
+
+  int crateApiBufferBufferLineCount({required PlatformInt64 id});
+
+  void crateApiBufferBufferMarkSaved({required PlatformInt64 id});
+
+  PlatformInt64 crateApiBufferBufferOpen({required String path});
+
+  String crateApiBufferBufferPath({required PlatformInt64 id});
+
+  BufferEditMeta? crateApiBufferBufferRedo({required PlatformInt64 id});
+
+  BufferEditMeta? crateApiBufferBufferUndo({required PlatformInt64 id});
+
   bool crateApiFsFileExists({required String path});
 
   String crateApiSimpleGreet({required String name});
@@ -102,13 +138,293 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  bool crateApiBufferBufferClose({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiBufferBufferCloseConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferCloseConstMeta =>
+      const TaskConstMeta(debugName: "buffer_close", argNames: ["id"]);
+
+  @override
+  BufferEditMeta crateApiBufferBufferEdit({
+    required PlatformInt64 id,
+    required int startLine,
+    required int startCol,
+    required int endLine,
+    required int endCol,
+    required String newText,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          sse_encode_u_32(startLine, serializer);
+          sse_encode_u_32(startCol, serializer);
+          sse_encode_u_32(endLine, serializer);
+          sse_encode_u_32(endCol, serializer);
+          sse_encode_String(newText, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_buffer_edit_meta,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferEditConstMeta,
+        argValues: [id, startLine, startCol, endLine, endCol, newText],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferEditConstMeta => const TaskConstMeta(
+    debugName: "buffer_edit",
+    argNames: ["id", "startLine", "startCol", "endLine", "endCol", "newText"],
+  );
+
+  @override
+  String crateApiBufferBufferGetRange({
+    required PlatformInt64 id,
+    required int startLine,
+    required int startCol,
+    required int endLine,
+    required int endCol,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          sse_encode_u_32(startLine, serializer);
+          sse_encode_u_32(startCol, serializer);
+          sse_encode_u_32(endLine, serializer);
+          sse_encode_u_32(endCol, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferGetRangeConstMeta,
+        argValues: [id, startLine, startCol, endLine, endCol],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferGetRangeConstMeta =>
+      const TaskConstMeta(
+        debugName: "buffer_get_range",
+        argNames: ["id", "startLine", "startCol", "endLine", "endCol"],
+      );
+
+  @override
+  String crateApiBufferBufferGetText({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferGetTextConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferGetTextConstMeta =>
+      const TaskConstMeta(debugName: "buffer_get_text", argNames: ["id"]);
+
+  @override
+  bool crateApiBufferBufferIsDirty({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferIsDirtyConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferIsDirtyConstMeta =>
+      const TaskConstMeta(debugName: "buffer_is_dirty", argNames: ["id"]);
+
+  @override
+  int crateApiBufferBufferLineCount({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferLineCountConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferLineCountConstMeta =>
+      const TaskConstMeta(debugName: "buffer_line_count", argNames: ["id"]);
+
+  @override
+  void crateApiBufferBufferMarkSaved({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferMarkSavedConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferMarkSavedConstMeta =>
+      const TaskConstMeta(debugName: "buffer_mark_saved", argNames: ["id"]);
+
+  @override
+  PlatformInt64 crateApiBufferBufferOpen({required String path}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_i_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferOpenConstMeta,
+        argValues: [path],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferOpenConstMeta =>
+      const TaskConstMeta(debugName: "buffer_open", argNames: ["path"]);
+
+  @override
+  String crateApiBufferBufferPath({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferPathConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferPathConstMeta =>
+      const TaskConstMeta(debugName: "buffer_path", argNames: ["id"]);
+
+  @override
+  BufferEditMeta? crateApiBufferBufferRedo({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_buffer_edit_meta,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferRedoConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferRedoConstMeta =>
+      const TaskConstMeta(debugName: "buffer_redo", argNames: ["id"]);
+
+  @override
+  BufferEditMeta? crateApiBufferBufferUndo({required PlatformInt64 id}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(id, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_buffer_edit_meta,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiBufferBufferUndoConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBufferBufferUndoConstMeta =>
+      const TaskConstMeta(debugName: "buffer_undo", argNames: ["id"]);
+
+  @override
   bool crateApiFsFileExists({required String path}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(path, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -131,7 +447,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -156,7 +472,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 14,
             port: port_,
           );
         },
@@ -181,7 +497,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(path, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_file_node,
@@ -205,7 +521,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(path, serializer);
           sse_encode_u_32(maxBytes, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -233,6 +549,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  BufferEditMeta dco_decode_box_autoadd_buffer_edit_meta(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_buffer_edit_meta(raw);
+  }
+
+  @protected
+  BufferEditMeta dco_decode_buffer_edit_meta(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return BufferEditMeta(
+      startLine: dco_decode_u_32(arr[0]),
+      startCol: dco_decode_u_32(arr[1]),
+      oldEndLine: dco_decode_u_32(arr[2]),
+      oldEndCol: dco_decode_u_32(arr[3]),
+      newText: dco_decode_String(arr[4]),
+      newEndLine: dco_decode_u_32(arr[5]),
+      newEndCol: dco_decode_u_32(arr[6]),
+      dirty: dco_decode_bool(arr[7]),
+      canUndo: dco_decode_bool(arr[8]),
+      canRedo: dco_decode_bool(arr[9]),
+    );
   }
 
   @protected
@@ -266,6 +608,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  BufferEditMeta? dco_decode_opt_box_autoadd_buffer_edit_meta(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_buffer_edit_meta(raw);
   }
 
   @protected
@@ -303,6 +651,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  BufferEditMeta sse_decode_box_autoadd_buffer_edit_meta(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_buffer_edit_meta(deserializer));
+  }
+
+  @protected
+  BufferEditMeta sse_decode_buffer_edit_meta(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_startLine = sse_decode_u_32(deserializer);
+    var var_startCol = sse_decode_u_32(deserializer);
+    var var_oldEndLine = sse_decode_u_32(deserializer);
+    var var_oldEndCol = sse_decode_u_32(deserializer);
+    var var_newText = sse_decode_String(deserializer);
+    var var_newEndLine = sse_decode_u_32(deserializer);
+    var var_newEndCol = sse_decode_u_32(deserializer);
+    var var_dirty = sse_decode_bool(deserializer);
+    var var_canUndo = sse_decode_bool(deserializer);
+    var var_canRedo = sse_decode_bool(deserializer);
+    return BufferEditMeta(
+      startLine: var_startLine,
+      startCol: var_startCol,
+      oldEndLine: var_oldEndLine,
+      oldEndCol: var_oldEndCol,
+      newText: var_newText,
+      newEndLine: var_newEndLine,
+      newEndCol: var_newEndCol,
+      dirty: var_dirty,
+      canUndo: var_canUndo,
+      canRedo: var_canRedo,
+    );
   }
 
   @protected
@@ -348,6 +731,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BufferEditMeta? sse_decode_opt_box_autoadd_buffer_edit_meta(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_buffer_edit_meta(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint32();
@@ -389,6 +785,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_buffer_edit_meta(
+    BufferEditMeta self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_buffer_edit_meta(self, serializer);
+  }
+
+  @protected
+  void sse_encode_buffer_edit_meta(
+    BufferEditMeta self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.startLine, serializer);
+    sse_encode_u_32(self.startCol, serializer);
+    sse_encode_u_32(self.oldEndLine, serializer);
+    sse_encode_u_32(self.oldEndCol, serializer);
+    sse_encode_String(self.newText, serializer);
+    sse_encode_u_32(self.newEndLine, serializer);
+    sse_encode_u_32(self.newEndCol, serializer);
+    sse_encode_bool(self.dirty, serializer);
+    sse_encode_bool(self.canUndo, serializer);
+    sse_encode_bool(self.canRedo, serializer);
+  }
+
+  @protected
   void sse_encode_file_node(FileNode self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
@@ -424,6 +847,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_buffer_edit_meta(
+    BufferEditMeta? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_buffer_edit_meta(self, serializer);
+    }
   }
 
   @protected

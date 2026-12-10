@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/buffer.dart';
 import 'api/fs.dart';
 import 'api/simple.dart';
 
@@ -31,6 +32,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  BufferEditMeta dco_decode_box_autoadd_buffer_edit_meta(dynamic raw);
+
+  @protected
+  BufferEditMeta dco_decode_buffer_edit_meta(dynamic raw);
+
+  @protected
   FileNode dco_decode_file_node(dynamic raw);
 
   @protected
@@ -41,6 +48,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  BufferEditMeta? dco_decode_opt_box_autoadd_buffer_edit_meta(dynamic raw);
 
   @protected
   int dco_decode_u_32(dynamic raw);
@@ -61,6 +71,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  BufferEditMeta sse_decode_box_autoadd_buffer_edit_meta(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BufferEditMeta sse_decode_buffer_edit_meta(SseDeserializer deserializer);
+
+  @protected
   FileNode sse_decode_file_node(SseDeserializer deserializer);
 
   @protected
@@ -71,6 +89,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  BufferEditMeta? sse_decode_opt_box_autoadd_buffer_edit_meta(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int sse_decode_u_32(SseDeserializer deserializer);
@@ -94,6 +117,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_buffer_edit_meta(
+    BufferEditMeta self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_buffer_edit_meta(
+    BufferEditMeta self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_file_node(FileNode self, SseSerializer serializer);
 
   @protected
@@ -105,6 +140,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_buffer_edit_meta(
+    BufferEditMeta? self,
     SseSerializer serializer,
   );
 
