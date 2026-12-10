@@ -214,4 +214,85 @@ void main() {
     expect(container.read(editorTabsProvider).active!.dirty, isFalse);
     expect(find.text('1 unsaved'), findsNothing);
   });
+
+  testWidgets('Edit menu exposes Undo/Redo/Find and tracks active controller',
+      (tester) async {
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() {}',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    // 未开文件时无激活控制器。
+    expect(container.read(activeEditorRegistryProvider).controller, isNull);
+
+    // 打开 main.dart 后，编辑器控制器注册到 provider。
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+    expect(
+        container.read(activeEditorRegistryProvider).controller, isNotNull);
+
+    // Edit 下拉渲染三项。
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('Redo'), findsOneWidget);
+    expect(find.text('Find/Replace'), findsOneWidget);
+  });
+
+  testWidgets('Edit > Undo reverts a real edit in the active editor',
+      (tester) async {
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() {}',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    final controller =
+        container.read(activeEditorRegistryProvider).controller!;
+    final original = controller.text;
+
+    // 直接驱动控制器产生一次可撤销的编辑。
+    controller.moveCursorToPageEnd();
+    controller.deleteBackward();
+    await tester.pumpAndSettle();
+    expect(controller.canUndo, isTrue);
+    expect(controller.text, isNot(original));
+
+    // 打开 Edit 并点 Undo。
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    // 文本回到原始内容，证明菜单确实派发到激活编辑器。
+    expect(controller.text, original);
+  });
 }

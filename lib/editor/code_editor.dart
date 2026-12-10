@@ -18,6 +18,18 @@ import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/editor/text_diff.dart';
 import 'package:freeidea/services/editor_service.dart';
 
+/// 持有当前挂载的编辑器控制器，供 Edit 菜单派发 undo/redo。
+///
+/// 故意用一个可变普通对象（而非 StateProvider）：[EditorArea] 用 `ValueKey(path)`
+/// 只渲染激活 Tab，同时只有一个编辑器挂载；而写 `StateProvider` 发生在 build 阶段
+/// （initState/dispose）会被 Riverpod 禁止，改用普通字段赋值则随时安全。
+class ActiveEditorRegistry {
+  CodeLineEditingController? controller;
+}
+
+final activeEditorRegistryProvider =
+    Provider<ActiveEditorRegistry>((_) => ActiveEditorRegistry());
+
 class CodeEditorWidget extends ConsumerStatefulWidget {
   final int bufferId;
   final String path;
@@ -34,6 +46,7 @@ class CodeEditorWidget extends ConsumerStatefulWidget {
 
 class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
   late final CodeLineEditingController _controller;
+  late final ActiveEditorRegistry _registry;
   late String _lastText;
   bool _disposed = false;
 
@@ -44,6 +57,9 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
     _controller = CodeLineEditingController.fromText(initial);
     _lastText = initial;
     _controller.addListener(_onDocumentChanged);
+    // 普通对象字段赋值，不属于“写 provider 状态”，initState 内安全。
+    _registry = ref.read(activeEditorRegistryProvider);
+    _registry.controller = _controller;
   }
 
   void _onDocumentChanged() {
@@ -78,6 +94,10 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
   void dispose() {
     _disposed = true;
     _controller.removeListener(_onDocumentChanged);
+    // 仅当注册表仍指向本控制器时才置空，避免切 Tab 误清新实例。
+    if (_registry.controller == _controller) {
+      _registry.controller = null;
+    }
     _controller.dispose();
     super.dispose();
   }

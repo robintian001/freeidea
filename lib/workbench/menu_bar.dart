@@ -2,19 +2,20 @@
 //
 // 命名取 TopMenuBar 而非 MenuBar，避免与 Flutter Material 自带的 MenuBar 类名冲突。
 //
-// M2：File 菜单已接 editorTabsProvider（Save / Save All / Close Editor），其余
-// 菜单暂保留纯文本占位；待引入 [ActionRegistry] 后统一替换为可派发动作的下拉。
+// M2：File / Edit 菜单已接 editorTabsProvider / activeEditorControllerProvider
+// （Save / Save All / Close / Undo / Redo）；其余菜单暂保留纯文本占位，
+// 待引入 [ActionRegistry] 后统一替换为可派发动作的下拉。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/app/theme.dart';
+import 'package:freeidea/editor/code_editor.dart';
 import 'package:freeidea/editor/editor_tab.dart';
 
 class TopMenuBar extends ConsumerWidget implements PreferredSizeWidget {
   const TopMenuBar({super.key});
 
   static const _placeholderMenus = <String>[
-    'Edit',
     'View',
     'Navigate',
     'Code',
@@ -40,6 +41,7 @@ class TopMenuBar extends ConsumerWidget implements PreferredSizeWidget {
       child: Row(
         children: [
           const _FileMenu(),
+          const _EditMenu(),
           for (final m in _placeholderMenus) _MenuLabel(m),
         ],
       ),
@@ -93,6 +95,54 @@ class _FileMenu extends ConsumerWidget {
         ];
       },
       child: const _MenuLabel('File'),
+    );
+  }
+}
+
+/// Edit 下拉：Undo / Redo 接当前激活编辑器控制器；Find 暂为禁用占位（M3）。
+class _EditMenu extends ConsumerWidget {
+  const _EditMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return PopupMenuButton<String>(
+      tooltip: 'Edit',
+      offset: const Offset(0, 28),
+      color: IdeColors.panel,
+      onSelected: (value) {
+        final controller = ref.read(activeEditorRegistryProvider).controller;
+        switch (value) {
+          case 'undo':
+            controller?.undo();
+          case 'redo':
+            controller?.redo();
+          case 'find':
+            break; // 占位：真实查找替换随 M3 终端/搜索一同落地。
+        }
+      },
+      itemBuilder: (context) {
+        // 弹出时读取实时控制器状态决定可用性（与 re_editor 内置撤销共享同一历史）。
+        final controller = ref.read(activeEditorRegistryProvider).controller;
+        return [
+          PopupMenuItem<String>(
+            value: 'undo',
+            enabled: controller != null && controller.canUndo,
+            child: const _MenuRow('Undo', 'Ctrl+Z'),
+          ),
+          PopupMenuItem<String>(
+            value: 'redo',
+            enabled: controller != null && controller.canRedo,
+            child: const _MenuRow('Redo', 'Ctrl+Shift+Z'),
+          ),
+          const PopupMenuDivider(),
+          const PopupMenuItem<String>(
+            value: 'find',
+            enabled: false,
+            child: _MenuRow('Find/Replace', 'M3'),
+          ),
+        ];
+      },
+      child: const _MenuLabel('Edit'),
     );
   }
 }
