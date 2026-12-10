@@ -38,6 +38,7 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final value = controller.value;
     if (value == null) return const SizedBox.shrink();
+    final ide = context.ide;
     return Container(
       margin: const EdgeInsets.only(top: 4, right: 12),
       alignment: Alignment.topRight,
@@ -57,15 +58,15 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
-                color: IdeColors.header,
+                color: ide.header,
                 borderRadius: BorderRadius.circular(IdeSpacing.tabRadius),
-                border: Border.all(color: IdeColors.border),
+                border: Border.all(color: ide.border),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildFindRow(value),
-                  if (value.replaceMode) _buildReplaceRow(value),
+                  _buildFindRow(value, ide),
+                  if (value.replaceMode) _buildReplaceRow(value, ide),
                 ],
               ),
             ),
@@ -75,7 +76,7 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _buildFindRow(CodeFindValue value) {
+  Widget _buildFindRow(CodeFindValue value, IdePalette ide) {
     final result = value.result == null
         ? (value.option.pattern.isEmpty ? '' : 'no results')
         : '${value.result!.index + 1}/${value.result!.matches.length}';
@@ -89,13 +90,14 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
             focusNode: controller.findInputFocusNode,
             hint: 'Find',
             onSubmit: () => controller.nextMatch(),
+            ide: ide,
             suffix: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 _toggleText('Aa', value.option.caseSensitive,
-                    () => controller.toggleCaseSensitive()),
+                    () => controller.toggleCaseSensitive(), ide),
                 _toggleText('.*', value.option.regex,
-                    () => controller.toggleRegex()),
+                    () => controller.toggleRegex(), ide),
               ],
             ),
           )),
@@ -104,24 +106,23 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
             child: Text(
               result,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: IdeColors.textMuted, fontSize: 12),
+              style: TextStyle(color: ide.textMuted, fontSize: 12),
             ),
           ),
           _icon(Icons.arrow_upward, 'Previous',
-              hasMatch ? () => controller.previousMatch() : null),
+              hasMatch ? () => controller.previousMatch() : null, ide),
           _icon(Icons.arrow_downward, 'Next',
-              hasMatch ? () => controller.nextMatch() : null),
+              hasMatch ? () => controller.nextMatch() : null, ide),
           if (!readOnly)
             _icon(Icons.swap_vert, 'Toggle Replace Mode',
-                () => controller.toggleMode()),
-          _icon(Icons.close, 'Close', () => controller.close()),
+                () => controller.toggleMode(), ide),
+          _icon(Icons.close, 'Close', () => controller.close(), ide),
         ],
       ),
     );
   }
 
-  Widget _buildReplaceRow(CodeFindValue value) {
+  Widget _buildReplaceRow(CodeFindValue value, IdePalette ide) {
     final hasMatch = value.result != null && value.result!.matches.isNotEmpty;
     return SizedBox(
       height: _rowHeight,
@@ -132,11 +133,12 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
             focusNode: controller.replaceInputFocusNode,
             hint: 'Replace',
             onSubmit: () => controller.replaceMatch(),
+            ide: ide,
           )),
           _icon(Icons.shortcut, 'Replace',
-              hasMatch ? () => controller.replaceMatch() : null),
+              hasMatch ? () => controller.replaceMatch() : null, ide),
           _icon(Icons.all_inclusive, 'Replace All',
-              hasMatch ? () => controller.replaceAllMatches() : null),
+              hasMatch ? () => controller.replaceAllMatches() : null, ide),
           const SizedBox(width: 4),
         ],
       ),
@@ -148,6 +150,7 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
     required FocusNode focusNode,
     required String hint,
     required VoidCallback onSubmit,
+    required IdePalette ide,
     Widget? suffix,
   }) {
     return SizedBox(
@@ -156,16 +159,15 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
         controller: controller,
         focusNode: focusNode,
         maxLines: 1,
-        style: const TextStyle(
-            color: IdeColors.textPrimary, fontSize: 13),
+        style: TextStyle(color: ide.textPrimary, fontSize: 13),
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => onSubmit(),
         decoration: InputDecoration(
           isDense: true,
           hintText: hint,
-          hintStyle: const TextStyle(color: IdeColors.textMuted, fontSize: 13),
+          hintStyle: TextStyle(color: ide.textMuted, fontSize: 13),
           filled: true,
-          fillColor: IdeColors.controls,
+          fillColor: ide.controls,
           suffixIcon: suffix == null
               ? null
               : Padding(
@@ -176,23 +178,24 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
               const BoxConstraints(minWidth: 0, minHeight: 0),
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          border: _inputBorder(),
-          enabledBorder: _inputBorder(),
-          focusedBorder: _inputBorder(color: IdeColors.accent),
+          border: _inputBorder(ide),
+          enabledBorder: _inputBorder(ide),
+          focusedBorder: _inputBorder(ide, color: ide.accent),
         ),
       ),
     );
   }
 
-  OutlineInputBorder _inputBorder({Color color = IdeColors.borderSubtle}) {
+  OutlineInputBorder _inputBorder(IdePalette ide, {Color? color}) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(6),
       gapPadding: 0,
-      borderSide: BorderSide(color: color),
+      borderSide: BorderSide(color: color ?? ide.borderSubtle),
     );
   }
 
-  Widget _toggleText(String label, bool checked, VoidCallback onTap) {
+  Widget _toggleText(
+      String label, bool checked, VoidCallback onTap, IdePalette ide) {
     return GestureDetector(
       onTap: onTap,
       child: MouseRegion(
@@ -204,7 +207,7 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: checked ? IdeColors.accent : IdeColors.textMuted,
+              color: checked ? ide.accent : ide.textMuted,
             ),
           ),
         ),
@@ -212,7 +215,7 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _icon(IconData icon, String tooltip, VoidCallback? onTap) {
+  Widget _icon(IconData icon, String tooltip, VoidCallback? onTap, IdePalette ide) {
     return IconButton(
       onPressed: onTap,
       tooltip: tooltip,
@@ -223,7 +226,7 @@ class IdeaFindBar extends StatelessWidget implements PreferredSizeWidget {
       splashRadius: 16,
       icon: Icon(
         icon,
-        color: onTap == null ? IdeColors.textFaint : IdeColors.textSecondary,
+        color: onTap == null ? ide.textFaint : ide.textSecondary,
       ),
     );
   }

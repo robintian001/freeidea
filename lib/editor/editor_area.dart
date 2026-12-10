@@ -34,7 +34,7 @@ class EditorArea extends ConsumerWidget {
             notifier.closeActive(),
       },
       child: Container(
-        color: IdeColors.background,
+        color: context.ide.background,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -62,20 +62,21 @@ class _TabBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(editorTabsProvider.notifier);
+    final ide = context.ide;
     return Container(
       height: IdeSpacing.tabBarHeight,
-      decoration: const BoxDecoration(
-        color: IdeColors.header,
-        border: Border(bottom: BorderSide(color: IdeColors.borderSubtle)),
+      decoration: BoxDecoration(
+        color: ide.header,
+        border: Border(bottom: BorderSide(color: ide.borderSubtle)),
       ),
       child: state.tabs.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'No editor tab',
-                  style: TextStyle(color: IdeColors.textMuted, fontSize: 12),
+                  style: TextStyle(color: ide.textMuted, fontSize: 12),
                 ),
               ),
             )
@@ -159,6 +160,7 @@ class _TabState extends State<_Tab> {
   Widget build(BuildContext context) {
     final tab = widget.tab;
     final active = widget.active;
+    final ide = context.ide;
     // New UI：活动 Tab 用编辑器底 + 顶部圆角区分（无彩色顶边）；非活动悬停淡亮。
     // 关闭 ×：悬停时总显；活动且不脏时常显；脏时未悬停显示 ● 点。
     final showClose = _hover || (active && !tab.dirty);
@@ -174,8 +176,8 @@ class _TabState extends State<_Tab> {
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: active
-                ? IdeColors.background
-                : (_hover ? IdeColors.controls : Colors.transparent),
+                ? ide.background
+                : (_hover ? ide.controls : Colors.transparent),
             borderRadius: active
                 ? const BorderRadius.vertical(
                     top: Radius.circular(IdeSpacing.tabRadius),
@@ -184,7 +186,7 @@ class _TabState extends State<_Tab> {
             border: Border(
               right: active
                   ? BorderSide.none
-                  : const BorderSide(color: IdeColors.borderSubtle),
+                  : BorderSide(color: ide.borderSubtle),
             ),
           ),
           child: Row(
@@ -192,13 +194,13 @@ class _TabState extends State<_Tab> {
               Icon(
                 fileIconFor(tab.name),
                 size: 16,
-                color: active ? IdeColors.textPrimary : IdeColors.textSecondary,
+                color: active ? ide.textPrimary : ide.textSecondary,
               ),
               const SizedBox(width: 7),
               Text(
                 tab.name,
                 style: TextStyle(
-                  color: active ? IdeColors.textPrimary : IdeColors.textSecondary,
+                  color: active ? ide.textPrimary : ide.textSecondary,
                   fontSize: 13,
                 ),
               ),
@@ -206,11 +208,11 @@ class _TabState extends State<_Tab> {
               if (showClose)
                 InkWell(
                   onTap: widget.onClose,
-                  child: const Icon(Icons.close,
-                      size: 14, color: IdeColors.textMuted),
+                  child: Icon(Icons.close,
+                      size: 14, color: ide.textMuted),
                 )
               else if (tab.dirty)
-                const Icon(Icons.circle, size: 8, color: IdeColors.accent),
+                Icon(Icons.circle, size: 8, color: ide.accent),
             ],
           ),
         ),
@@ -225,15 +227,16 @@ class _EmptyHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ide = context.ide;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: const [
-          Icon(Icons.code, size: 48, color: IdeColors.textFaint),
-          SizedBox(height: 12),
+        children: [
+          Icon(Icons.code, size: 48, color: ide.textFaint),
+          const SizedBox(height: 12),
           Text(
             'Select a file from the Project view to open it in an editor.',
-            style: TextStyle(color: IdeColors.textMuted, fontSize: 13),
+            style: TextStyle(color: ide.textMuted, fontSize: 13),
           ),
         ],
       ),

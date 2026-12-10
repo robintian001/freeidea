@@ -116,12 +116,13 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
   Widget build(BuildContext context) {
     // 监听设置字号，改了即时重建编辑器（行号栏同步）。
     final fontSize = ref.watch(editorFontSizeProvider);
+    final ide = context.ide;
     return Container(
-      color: IdeColors.background,
+      color: ide.background,
       child: CodeEditor(
         controller: _controller,
         indicatorBuilder: (context, controller, chunkController, notifier) =>
-            _buildIndicator(controller, notifier, fontSize),
+            _buildIndicator(controller, notifier, fontSize, ide),
         findController: _findController,
         findBuilder: (context, findController, readonly) => IdeaFindBar(
           controller: findController,
@@ -131,12 +132,12 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
           fontFamily: IdeFonts.editor,
           fontSize: fontSize,
           fontHeight: IdeFonts.editorLineHeight,
-          textColor: IdeColors.textPrimary,
-          backgroundColor: IdeColors.background,
-          selectionColor: IdeColors.selection,
-          highlightColor: IdeColors.currentLine,
-          cursorColor: IdeColors.accent,
-          cursorLineColor: IdeColors.borderSubtle,
+          textColor: ide.textPrimary,
+          backgroundColor: ide.background,
+          selectionColor: ide.selection,
+          highlightColor: ide.currentLine,
+          cursorColor: ide.accent,
+          cursorLineColor: ide.borderSubtle,
         ),
       ),
     );
@@ -147,9 +148,10 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
     CodeLineEditingController controller,
     CodeIndicatorValueNotifier notifier,
     double fontSize,
+    IdePalette ide,
   ) {
     return Container(
-      color: IdeColors.background,
+      color: ide.background,
       padding: const EdgeInsets.only(left: 12, right: 10),
       alignment: Alignment.centerRight,
       child: DefaultCodeLineNumber(
@@ -160,13 +162,13 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
           fontFamily: IdeFonts.editor,
           fontSize: fontSize,
           height: IdeFonts.editorLineHeight,
-          color: IdeColors.gutter,
+          color: ide.gutter,
         ),
         focusedTextStyle: TextStyle(
           fontFamily: IdeFonts.editor,
           fontSize: fontSize,
           height: IdeFonts.editorLineHeight,
-          color: IdeColors.gutterActive,
+          color: ide.gutterActive,
         ),
       ),
     );
