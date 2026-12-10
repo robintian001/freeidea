@@ -76,8 +76,8 @@
 - [x] 多终端 Tab（`terminal_sessions.dart`：`NotifierProvider`（非 autoDispose）持有会话列表+激活 key；`TerminalSession` 封装 xterm `Terminal` 模型+PTY id+输出订阅，生命周期独立于视图→切 Tab/折叠面板 shell 保活、后台输出继续累积；`terminal_panel.dart` `TerminalPanelHost` 头部 Tab 栏+新建「+」+折叠「✕」，只渲染激活会话（ValueKey 绑定，重挂不丢模型）；`LeftStripe` 补 Terminal 图标接 `_showTerminal` toggle 重开；FakeTerminalService 覆盖，idea_shell 测验证折叠/重开复用同一会话不起新 PTY）；cwd 跟随项目根 ✓（`projectRootProvider`）、resize 回传 ✓（`terminal.onResize`→`service.resize`）
 
 ## M4 PSI + 语法高亮 —— ⬜
-- [ ] `psi`/`lang`/`index` 引 tree-sitter，按语言解析
-- [ ] CustomPainter 着色（替换/停用 highlight 包）
+- [x] `psi`/`lang`/`index` 引 tree-sitter，按语言解析（`rust/src/psi/mod.rs`：tree-sitter 0.26 + tree-sitter-rust 0.24 + tree-sitter-dart 0.3 + streaming-iterator 0.1；`LanguageId::from_extension` + 每语言 highlights query（节点名经 sexp dump 实测校正）+ `HighlightKind` 10 分类；`highlight(lang, code)` 产出按 start asc / narrow-after 排序的 byte-offset span；6 个 psi 测验证两种语法能 parse + query 能编译 + 四主类 capture + span 有序不越界）
+- [x] 高亮上色接入编辑器（非 CustomPainter，改走 re_editor `CodeLineEditingController.spanBuilder`，保留选区/搜索高亮语义；`api/psi.rs` 新增 `highlight_buffer(buffer_id)` / `detect_language(extension)`，边界层把 UTF-8 byte 偏移→UTF-16 code unit 偏移（ASCII 直通 + 非 ASCII char_indices 二分），Dart 侧直接 substring 切行；`psi_service.dart` 薄包装；`code_editor.dart` 缓存 `_spans`/`_lineStartsUtf16` + `buildHighlightSpan` 纯算法（逐 char 分配 kind → 同色合并）；`IdePalette` 新增 10 个 syntax* token，dark 参考 Darcula、light 参考 JetBrains Light；中文 string literal utf16 切片测 + 6 个 buildHighlightSpan 测）
 - [ ] 符号索引 → Structure 工具窗口、面包屑可点跳转
 
 ## M5 LSP 客户端 —— ⬜
