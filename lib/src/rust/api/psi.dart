@@ -7,9 +7,10 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `convert_spans_to_utf16`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
 
-/// 对已打开的 buffer 产高亮 span 列表。
+/// 对已打开的 buffer 产高亮 span 列表（UTF-16 code unit 偏移）。
 ///
 /// 语言由 buffer 关联的文件扩展名推断；不支持的扩展名返回 `Ok(vec![])`
 /// （不是错误——Dart 侧看到空列表就不着色）。buffer 不存在 / 读文本失败时返回 Err。
@@ -21,6 +22,13 @@ List<HighlightSpan> highlightBuffer({required PlatformInt64 bufferId}) =>
 /// Dart 侧在还不知道 buffer（例如新建文件预览）时用它决定要不要走高亮。
 String? detectLanguage({required String extension_}) =>
     RustLib.instance.api.crateApiPsiDetectLanguage(extension_: extension_);
+
+/// 对已打开的 buffer 产符号定义列表（行升序）。
+///
+/// 语言由 buffer 关联的扩展名推断；不支持的扩展名返回 `Ok(vec![])`。buffer 不存在 /
+/// 读文本失败时返回 Err。
+List<Symbol> findSymbols({required PlatformInt64 bufferId}) =>
+    RustLib.instance.api.crateApiPsiFindSymbols(bufferId: bufferId);
 
 /// 语法元素类别；Dart 侧按此映射到 IdePalette 色系。
 ///
@@ -38,11 +46,12 @@ enum HighlightKind {
   punctuation,
 }
 
-/// 一段高亮区间（字节偏移，`[start, end)`）。
+/// 一段高亮区间（UTF-16 code unit 偏移，`[start, end)`）。
 ///
-/// 起点/终点是 buffer 文本的 UTF-8 字节索引，Dart 侧上色时按每行长度换算成
-/// re_editor 需要的 (line,col)。列表按 start 升序、同起点按 end 升序，窄区间
-/// 排在后——按序上色时后者覆盖前者，实现"函数名 > identifier"等优先级。
+/// 边界层已把 [crate::psi] 的 UTF-8 byte 偏移换算成 UTF-16 code unit 偏移——
+/// 与 Dart `String.length` / `substring` 索引一致，Dart 侧按每行 utf16 起点切片
+/// 就能直接喂给 re_editor 的 `spanBuilder`。列表按 start 升序、同起点按 end 升序，
+/// 窄区间排在后；上色时后者覆盖前者，实现"函数名 > identifier"等优先级。
 class HighlightSpan {
   final int start;
   final int end;
@@ -65,4 +74,51 @@ class HighlightSpan {
           start == other.start &&
           end == other.end &&
           kind == other.kind;
+}
+
+/// 一个符号定义（Structure 面板的一行）。
+///
+/// `line` 为 0-based 起始行（Dart 侧跳行时 `+0` 直接喂 re_editor 的
+/// `CodeLineSelection.collapsed(index: line, ...)`）。`container` 为所属容器名（
+/// 方法 → class/impl 名），顶层为 `None`。
+class Symbol {
+  final String name;
+  final SymbolKind kind;
+  final int line;
+  final String? container;
+
+  const Symbol({
+    required this.name,
+    required this.kind,
+    required this.line,
+    this.container,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^ kind.hashCode ^ line.hashCode ^ container.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Symbol &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          kind == other.kind &&
+          line == other.line &&
+          container == other.container;
+}
+
+/// 符号类别；Structure 面板 / 面包屑按此选图标与分组。
+///
+/// 与 [crate::psi::SymbolKind] 一一对应，仅为 frb 镜像而存在。
+enum SymbolKind {
+  function,
+  method,
+  struct,
+  enum_,
+  trait,
+  field,
+  constant,
+  namespace,
 }

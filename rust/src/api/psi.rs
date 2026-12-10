@@ -8,7 +8,10 @@
 use flutter_rust_bridge::frb;
 
 use crate::buffer;
-use crate::psi::{self, HighlightKind as PsiKind, HighlightSpan as PsiSpan, LanguageId};
+use crate::psi::{
+    self, HighlightKind as PsiKind, HighlightSpan as PsiSpan, LanguageId, Symbol as PsiSymbol,
+    SymbolKind as PsiSymbolKind,
+};
 
 /// 语法元素类别；Dart 侧按此映射到 IdePalette 色系。
 ///
@@ -129,6 +132,79 @@ pub fn detect_language(extension: String) -> Option<String> {
     })
 }
 
+/// 符号类别；Structure 面板 / 面包屑按此选图标与分组。
+///
+/// 与 [crate::psi::SymbolKind] 一一对应，仅为 frb 镜像而存在。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SymbolKind {
+    Function,
+    Method,
+    Struct,
+    Enum,
+    Trait,
+    Field,
+    Constant,
+    Namespace,
+}
+
+impl From<PsiSymbolKind> for SymbolKind {
+    fn from(k: PsiSymbolKind) -> Self {
+        match k {
+            PsiSymbolKind::Function => Self::Function,
+            PsiSymbolKind::Method => Self::Method,
+            PsiSymbolKind::Struct => Self::Struct,
+            PsiSymbolKind::Enum => Self::Enum,
+            PsiSymbolKind::Trait => Self::Trait,
+            PsiSymbolKind::Field => Self::Field,
+            PsiSymbolKind::Constant => Self::Constant,
+            PsiSymbolKind::Namespace => Self::Namespace,
+        }
+    }
+}
+
+/// 一个符号定义（Structure 面板的一行）。
+///
+/// `line` 为 0-based 起始行（Dart 侧跳行时 `+0` 直接喂 re_editor 的
+/// `CodeLineSelection.collapsed(index: line, ...)`）。`container` 为所属容器名（
+/// 方法 → class/impl 名），顶层为 `None`。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Symbol {
+    pub name: String,
+    pub kind: SymbolKind,
+    pub line: u32,
+    pub container: Option<String>,
+}
+
+impl From<PsiSymbol> for Symbol {
+    fn from(s: PsiSymbol) -> Self {
+        Self {
+            name: s.name,
+            kind: SymbolKind::from(s.kind),
+            line: s.line,
+            container: s.container,
+        }
+    }
+}
+
+/// 对已打开的 buffer 产符号定义列表（行升序）。
+///
+/// 语言由 buffer 关联的扩展名推断；不支持的扩展名返回 `Ok(vec![])`。buffer 不存在 /
+/// 读文本失败时返回 Err。
+#[frb(sync)]
+pub fn find_symbols(buffer_id: i64) -> Result<Vec<Symbol>, String> {
+    let text = buffer::get_text(buffer_id).map_err(|e| e.to_string())?;
+    let path = buffer::path_of(buffer_id).map_err(|e| e.to_string())?;
+    let ext = std::path::Path::new(&path)
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("");
+    let Some(lang) = LanguageId::from_extension(ext) else {
+        return Ok(Vec::new());
+    };
+    let raw = psi::symbols(lang, &text).map_err(|e| e.to_string())?;
+    Ok(raw.into_iter().map(Symbol::from).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -216,5 +292,36 @@ mod tests {
         let got = String::from_utf16(&utf16[(s.start as usize)..(s.end as usize)]).unwrap();
         assert_eq!(got, "\"中文\"", "utf16 slicing mismatch: {s:?}");
         buffer::close(id);
+    }
+
+    #[test]
+    fn find_symbols_rust_lists_defs() {
+        let tmp = TempDir::new().unwrap();
+        let code = "struct Config {\n  port: u16,\n}\nimpl Config {\n  fn new() -> Self { todo!() }\n}\nfn main() {}";
+        let path = write_fixture(&tmp, "s.rs", code);
+        let id = buffer::open(&path).unwrap();
+        let syms = find_symbols(id).unwrap();
+        let names: Vec<&str> = syms.iter().map(|s| s.name.as_str()).collect();
+        assert!(names.contains(&"Config"), "missing struct: {names:?}");
+        assert!(names.contains(&"main"), "missing fn: {names:?}");
+        let new = syms.iter().find(|s| s.name == "new").expect("new method");
+        assert_eq!(new.kind, SymbolKind::Method);
+        assert_eq!(new.container.as_deref(), Some("Config"));
+        assert_eq!(new.line, 4);
+        buffer::close(id);
+    }
+
+    #[test]
+    fn find_symbols_unknown_extension_returns_empty() {
+        let tmp = TempDir::new().unwrap();
+        let path = write_fixture(&tmp, "s.txt", "just text");
+        let id = buffer::open(&path).unwrap();
+        assert!(find_symbols(id).unwrap().is_empty());
+        buffer::close(id);
+    }
+
+    #[test]
+    fn find_symbols_missing_id_errors() {
+        assert!(find_symbols(999_999).is_err());
     }
 }

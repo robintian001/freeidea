@@ -73,10 +73,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<Symbol> dco_decode_list_symbol(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
   BufferEditMeta? dco_decode_opt_box_autoadd_buffer_edit_meta(dynamic raw);
+
+  @protected
+  Symbol dco_decode_symbol(dynamic raw);
+
+  @protected
+  SymbolKind dco_decode_symbol_kind(dynamic raw);
 
   @protected
   TerminalChunk dco_decode_terminal_chunk(dynamic raw);
@@ -145,12 +154,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<Symbol> sse_decode_list_symbol(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   BufferEditMeta? sse_decode_opt_box_autoadd_buffer_edit_meta(
     SseDeserializer deserializer,
   );
+
+  @protected
+  Symbol sse_decode_symbol(SseDeserializer deserializer);
+
+  @protected
+  SymbolKind sse_decode_symbol_kind(SseDeserializer deserializer);
 
   @protected
   TerminalChunk sse_decode_terminal_chunk(SseDeserializer deserializer);
@@ -231,6 +249,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_symbol(List<Symbol> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -238,6 +259,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     BufferEditMeta? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_symbol(Symbol self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_symbol_kind(SymbolKind self, SseSerializer serializer);
 
   @protected
   void sse_encode_terminal_chunk(TerminalChunk self, SseSerializer serializer);

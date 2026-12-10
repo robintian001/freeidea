@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1412707112;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 934829903;
 
 // Section: executor
 
@@ -544,6 +544,36 @@ fn wire__crate__api__fs__file_exists_impl(
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
                 let output_ok = Ok::<_, ()>(crate::api::fs::file_exists(api_path))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__psi__find_symbols_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "find_symbols",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_buffer_id = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, String>((move || {
+                let output_ok = crate::api::psi::find_symbols(api_buffer_id)?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -1103,6 +1133,18 @@ impl SseDecode for Vec<u8> {
     }
 }
 
+impl SseDecode for Vec<crate::api::psi::Symbol> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::psi::Symbol>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1124,6 +1166,40 @@ impl SseDecode for Option<crate::api::buffer::BufferEditMeta> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for crate::api::psi::Symbol {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::psi::SymbolKind>::sse_decode(deserializer);
+        let mut var_line = <u32>::sse_decode(deserializer);
+        let mut var_container = <Option<String>>::sse_decode(deserializer);
+        return crate::api::psi::Symbol {
+            name: var_name,
+            kind: var_kind,
+            line: var_line,
+            container: var_container,
+        };
+    }
+}
+
+impl SseDecode for crate::api::psi::SymbolKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::psi::SymbolKind::Function,
+            1 => crate::api::psi::SymbolKind::Method,
+            2 => crate::api::psi::SymbolKind::Struct,
+            3 => crate::api::psi::SymbolKind::Enum,
+            4 => crate::api::psi::SymbolKind::Trait,
+            5 => crate::api::psi::SymbolKind::Field,
+            6 => crate::api::psi::SymbolKind::Constant,
+            7 => crate::api::psi::SymbolKind::Namespace,
+            _ => unreachable!("Invalid variant for SymbolKind: {}", inner),
+        };
     }
 }
 
@@ -1170,8 +1246,8 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        19 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        24 => {
+        20 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        25 => {
             wire__crate__api__terminal__terminal_open_stream_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -1202,16 +1278,17 @@ fn pde_ffi_dispatcher_sync_impl(
         14 => wire__crate__api__fs__delete_path_impl(ptr, rust_vec_len, data_len),
         15 => wire__crate__api__psi__detect_language_impl(ptr, rust_vec_len, data_len),
         16 => wire__crate__api__fs__file_exists_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__psi__highlight_buffer_impl(ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__fs__read_dir_once_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__fs__read_text_head_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__fs__rename_path_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__terminal__terminal_kill_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__terminal__terminal_resize_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__terminal__terminal_start_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__terminal__terminal_write_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__fs__write_text_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__psi__find_symbols_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__psi__highlight_buffer_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__fs__read_dir_once_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__fs__read_text_head_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__fs__rename_path_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__terminal__terminal_kill_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__terminal__terminal_resize_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__terminal__terminal_start_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__terminal__terminal_write_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__fs__write_text_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1314,6 +1391,48 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::psi::HighlightSpan>
     for crate::api::psi::HighlightSpan
 {
     fn into_into_dart(self) -> crate::api::psi::HighlightSpan {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::psi::Symbol {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.line.into_into_dart().into_dart(),
+            self.container.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::psi::Symbol {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::psi::Symbol> for crate::api::psi::Symbol {
+    fn into_into_dart(self) -> crate::api::psi::Symbol {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::psi::SymbolKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Function => 0.into_dart(),
+            Self::Method => 1.into_dart(),
+            Self::Struct => 2.into_dart(),
+            Self::Enum => 3.into_dart(),
+            Self::Trait => 4.into_dart(),
+            Self::Field => 5.into_dart(),
+            Self::Constant => 6.into_dart(),
+            Self::Namespace => 7.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::psi::SymbolKind {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::psi::SymbolKind>
+    for crate::api::psi::SymbolKind
+{
+    fn into_into_dart(self) -> crate::api::psi::SymbolKind {
         self
     }
 }
@@ -1472,6 +1591,16 @@ impl SseEncode for Vec<u8> {
     }
 }
 
+impl SseEncode for Vec<crate::api::psi::Symbol> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::psi::Symbol>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1489,6 +1618,38 @@ impl SseEncode for Option<crate::api::buffer::BufferEditMeta> {
         if let Some(value) = self {
             <crate::api::buffer::BufferEditMeta>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::psi::Symbol {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <crate::api::psi::SymbolKind>::sse_encode(self.kind, serializer);
+        <u32>::sse_encode(self.line, serializer);
+        <Option<String>>::sse_encode(self.container, serializer);
+    }
+}
+
+impl SseEncode for crate::api::psi::SymbolKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::psi::SymbolKind::Function => 0,
+                crate::api::psi::SymbolKind::Method => 1,
+                crate::api::psi::SymbolKind::Struct => 2,
+                crate::api::psi::SymbolKind::Enum => 3,
+                crate::api::psi::SymbolKind::Trait => 4,
+                crate::api::psi::SymbolKind::Field => 5,
+                crate::api::psi::SymbolKind::Constant => 6,
+                crate::api::psi::SymbolKind::Namespace => 7,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
