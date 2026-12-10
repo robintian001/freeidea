@@ -69,11 +69,11 @@
 
 ---
 
-## M3 终端 —— 🟨 进行中（单终端已跑通）
+## M3 终端 —— ✅ 完成（多终端 Tab 已接）
 - [x] Rust 侧 `terminal` 引 portable-pty，起 PTY 会话（`terminal/mod.rs` 全局注册表 + reader 线程 → mpsc；`$SHELL`/`/bin/sh`，`TERM=xterm-256color`；cargo 集成测起 sh 验回读）
 - [x] frb Stream 把 PTY 输出以字节流推给 Dart（`api/terminal.rs` 用 `StreamSink<TerminalChunk>`→Dart `Stream<Uint8List>`；首次引入 async/stream，已重跑 codegen）
 - [x] Dart 侧引 xterm.dart 渲染，替换现占位 Terminal 面板（`xterm: ^4.0.0`，3.5.0 与本 SDK 的 KeyEvent API 不兼容；`terminal_service.dart` 可 fake 包装；`terminal_panel.dart` utf8 流式解码喂 `Terminal.write`）
-- [ ] 多终端 Tab（待做）；cwd 跟随项目根 ✓（`projectRootProvider`）、resize 回传 ✓（`terminal.onResize`→`service.resize`）
+- [x] 多终端 Tab（`terminal_sessions.dart`：`NotifierProvider`（非 autoDispose）持有会话列表+激活 key；`TerminalSession` 封装 xterm `Terminal` 模型+PTY id+输出订阅，生命周期独立于视图→切 Tab/折叠面板 shell 保活、后台输出继续累积；`terminal_panel.dart` `TerminalPanelHost` 头部 Tab 栏+新建「+」+折叠「✕」，只渲染激活会话（ValueKey 绑定，重挂不丢模型）；`LeftStripe` 补 Terminal 图标接 `_showTerminal` toggle 重开；FakeTerminalService 覆盖，idea_shell 测验证折叠/重开复用同一会话不起新 PTY）；cwd 跟随项目根 ✓（`projectRootProvider`）、resize 回传 ✓（`terminal.onResize`→`service.resize`）
 
 ## M4 PSI + 语法高亮 —— ⬜
 - [ ] `psi`/`lang`/`index` 引 tree-sitter，按语言解析

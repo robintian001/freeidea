@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:xterm/xterm.dart' show TerminalView;
 import 'package:re_editor/re_editor.dart' show CodeEditor;
 import 'package:freeidea/app/freeidea_app.dart';
 import 'package:freeidea/app/settings.dart';
@@ -20,8 +21,10 @@ import 'package:freeidea/editor/find_bar.dart';
 import 'package:freeidea/services/editor_service.dart';
 import 'package:freeidea/services/fs_service.dart';
 import 'package:freeidea/services/project_service.dart';
+import 'package:freeidea/services/terminal_service.dart';
 
 import '../support/fake_editor_service.dart';
+import '../support/fake_terminal_service.dart';
 
 class _FakeFsService extends FsService {
   final List<(String, String)> writes = [];
@@ -97,6 +100,7 @@ void main() {
       const FreeideaApp(),
       overrides: [
         fsServiceProvider.overrideWithValue(_FakeFsService()),
+        terminalServiceProvider.overrideWithValue(FakeTerminalService()),
         rootOverride,
       ],
     ));
@@ -105,8 +109,8 @@ void main() {
     expect(find.text('File'), findsOneWidget);
     expect(find.text('Help'), findsOneWidget);
 
-    // Terminal panel + StatusBar
-    expect(find.text('Terminal'), findsOneWidget);
+    // Terminal panel (fake service auto-opens "Terminal 1") + StatusBar
+    expect(find.text('Terminal 1'), findsOneWidget);
     expect(find.text('master*'), findsOneWidget);
 
     // Project view: fake top-level tree
@@ -116,6 +120,36 @@ void main() {
 
     // Root name derived from projectRootProvider ('/fake/root' -> 'root')
     expect(find.text('root'), findsWidgets);
+  });
+
+  testWidgets('Terminal stripe collapses and reopens, shell stays alive',
+      (tester) async {
+    final fake = FakeTerminalService();
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        terminalServiceProvider.overrideWithValue(fake),
+        rootOverride,
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    // 初始展开：面板渲染，会话由 fake 起一个。
+    expect(find.byType(TerminalView), findsOneWidget);
+    expect(fake.startedCwds.length, 1);
+
+    // 点左侧条 Terminal 图标→折叠，视图卸载。
+    await tester.tap(find.byIcon(Icons.terminal));
+    await tester.pumpAndSettle();
+    expect(find.byType(TerminalView), findsNothing);
+
+    // 再点→重开；会话在 provider 里跨折叠存活，不应新建 PTY。
+    await tester.tap(find.byIcon(Icons.terminal));
+    await tester.pumpAndSettle();
+    expect(find.byType(TerminalView), findsOneWidget);
+    expect(find.text('Terminal 1'), findsOneWidget);
+    expect(fake.startedCwds.length, 1, reason: '重开应复用原会话，不起新 PTY');
   });
 
   testWidgets('Clicking a directory expands and loads children lazily',
@@ -477,8 +511,13 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Font size'), findsOneWidget);
 
-    // 点 + 增字号→编辑器 style 即时变化。
-    await tester.tap(find.byIcon(Icons.add));
+    // 点 + 增字号→编辑器 style 即时变化（终端头部也有 Icons.add，限定到 Dialog 内）。
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byIcon(Icons.add),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(
       tester.widget<CodeEditor>(find.byType(CodeEditor)).style!.fontSize,

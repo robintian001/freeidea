@@ -7,15 +7,19 @@ import 'package:flutter/material.dart';
 import 'package:freeidea/app/settings_dialog.dart';
 import 'package:freeidea/app/theme.dart';
 
-/// 左侧工具窗口条。当前仅 [onProjectTap] 接真实折叠逻辑，其余为占位（disabled）。
+/// 左侧工具窗口条。[onProjectTap] / [onTerminalTap] 接真实折叠逻辑，其余为占位（disabled）。
 class LeftStripe extends StatelessWidget {
   final bool projectSelected;
   final VoidCallback onProjectTap;
+  final bool terminalSelected;
+  final VoidCallback? onTerminalTap;
 
   const LeftStripe({
     super.key,
     required this.projectSelected,
     required this.onProjectTap,
+    this.terminalSelected = false,
+    this.onTerminalTap,
   });
 
   @override
@@ -41,6 +45,13 @@ class LeftStripe extends StatelessWidget {
             tooltip: 'Bookmarks',
           ),
           const Spacer(),
+          if (onTerminalTap != null)
+            _StripeIcon(
+              icon: Icons.terminal,
+              tooltip: 'Terminal',
+              selected: terminalSelected,
+              onTap: onTerminalTap,
+            ),
           _StripeIcon(
             icon: Icons.settings_outlined,
             tooltip: 'Settings',

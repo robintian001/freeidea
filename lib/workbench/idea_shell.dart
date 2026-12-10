@@ -43,6 +43,9 @@ class _IdeaShellState extends State<IdeaShell> {
                   projectSelected: _showProjectView,
                   onProjectTap: () =>
                       setState(() => _showProjectView = !_showProjectView),
+                  terminalSelected: _showTerminal,
+                  onTerminalTap: () =>
+                      setState(() => _showTerminal = !_showTerminal),
                 ),
                 Expanded(
                   child: Column(
@@ -72,73 +75,10 @@ class _IdeaShellState extends State<IdeaShell> {
   }
 
   Widget _buildTerminalPanel() {
-    final ide = context.ide;
     return SizedBox(
       height: 150,
-      child: Column(
-        children: [
-          Container(
-            height: IdeSpacing.toolWindowHeaderHeight,
-            decoration: BoxDecoration(
-              color: ide.header,
-              border: Border(
-                top: BorderSide(color: ide.borderSubtle),
-                bottom: BorderSide(color: ide.borderSubtle),
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: [
-                _TerminalTab(label: 'Terminal', selected: true),
-                _TerminalTab(label: 'Local'),
-                const Spacer(),
-                InkWell(
-                  onTap: () => setState(() => _showTerminal = false),
-                  child: Icon(Icons.close, size: 15, color: ide.textMuted),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Container(
-              color: ide.background,
-              child: const TerminalPanel(),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 工具窗口底部的 tab 式切换按钮（New UI：小写、选中带强调色下划线）。
-class _TerminalTab extends StatelessWidget {
-  final String label;
-  final bool selected;
-
-  const _TerminalTab({required this.label, this.selected = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final ide = context.ide;
-    return Padding(
-      padding: const EdgeInsets.only(right: 14),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: selected ? ide.textPrimary : ide.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Container(
-            height: 2,
-            color: selected ? ide.accent : Colors.transparent,
-          ),
-        ],
+      child: TerminalPanelHost(
+        onCollapse: () => setState(() => _showTerminal = false),
       ),
     );
   }
