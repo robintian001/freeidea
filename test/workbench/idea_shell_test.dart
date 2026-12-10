@@ -21,9 +21,11 @@ import 'package:freeidea/editor/find_bar.dart';
 import 'package:freeidea/services/editor_service.dart';
 import 'package:freeidea/services/fs_service.dart';
 import 'package:freeidea/services/project_service.dart';
+import 'package:freeidea/services/psi_service.dart';
 import 'package:freeidea/services/terminal_service.dart';
 
 import '../support/fake_editor_service.dart';
+import '../support/fake_psi_service.dart';
 import '../support/fake_terminal_service.dart';
 
 class _FakeFsService extends FsService {
@@ -83,6 +85,10 @@ Widget _wrap(Widget child, {required List<Override> overrides}) {
 void main() {
   // projectRootProvider 是 StateProvider，overrideWith 需要一个 builder。
   final rootOverride = projectRootProvider.overrideWith((_) => '/fake/root');
+  // 默认给一个空 span 的假 PsiService，避免未初始化 RustLib 的 widget 测试里
+  // 报 flutter_rust_bridge not initialized 噪声；需断言上色的用例自行重新 override。
+  final psiOverride =
+      psiServiceProvider.overrideWithValue(FakePsiService());
 
   setUp(() {
     // 默认 widget test 页面 800x600，TopMenuBar 的菜单项会横向溢出，
@@ -183,6 +189,7 @@ void main() {
         fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();
@@ -213,6 +220,7 @@ void main() {
         fsServiceProvider.overrideWithValue(fs),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();
@@ -264,6 +272,7 @@ void main() {
         fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();
@@ -305,6 +314,7 @@ void main() {
         fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();
@@ -360,6 +370,7 @@ void main() {
         fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();
@@ -404,6 +415,7 @@ void main() {
         fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();
@@ -488,6 +500,7 @@ void main() {
         fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
+        psiOverride,
       ],
     ));
     await tester.pumpAndSettle();

@@ -37,6 +37,16 @@ class IdePalette extends ThemeExtension<IdePalette> {
     required this.textMuted,
     required this.textFaint,
     required this.textOnSelection,
+    required this.syntaxKeyword,
+    required this.syntaxString,
+    required this.syntaxNumber,
+    required this.syntaxComment,
+    required this.syntaxType,
+    required this.syntaxFunction,
+    required this.syntaxVariable,
+    required this.syntaxConstant,
+    required this.syntaxOperator,
+    required this.syntaxPunctuation,
   });
 
   final Color background;
@@ -59,6 +69,19 @@ class IdePalette extends ThemeExtension<IdePalette> {
   final Color textFaint;
   final Color textOnSelection;
 
+  // 语法高亮色系（M4-3）——与 crate::psi::HighlightKind 一一对应，
+  // 深色参考 Darcula，浅色参考 JetBrains Light。
+  final Color syntaxKeyword;
+  final Color syntaxString;
+  final Color syntaxNumber;
+  final Color syntaxComment;
+  final Color syntaxType;
+  final Color syntaxFunction;
+  final Color syntaxVariable;
+  final Color syntaxConstant;
+  final Color syntaxOperator;
+  final Color syntaxPunctuation;
+
   /// New UI Dark——对齐 IDEA 默认深色主题。
   static const IdePalette dark = IdePalette(
     background: Color(0xFF1E1F22),
@@ -80,6 +103,17 @@ class IdePalette extends ThemeExtension<IdePalette> {
     textMuted: Color(0xFF7A7E85),
     textFaint: Color(0xFF565A5F),
     textOnSelection: Color(0xFFFFFFFF),
+    // Darcula 对齐的语法色。
+    syntaxKeyword: Color(0xFFCC7832),
+    syntaxString: Color(0xFF6A8759),
+    syntaxNumber: Color(0xFF6897BB),
+    syntaxComment: Color(0xFF808080),
+    syntaxType: Color(0xFFA9B7C6),
+    syntaxFunction: Color(0xFFFFC66D),
+    syntaxVariable: Color(0xFFA9B7C6),
+    syntaxConstant: Color(0xFF9876AA),
+    syntaxOperator: Color(0xFFA9B7C6),
+    syntaxPunctuation: Color(0xFFA9B7C6),
   );
 
   /// New UI Light——初版近似值；精确色值属 A 轨（用户并排微调）范围。
@@ -103,6 +137,17 @@ class IdePalette extends ThemeExtension<IdePalette> {
     textMuted: Color(0xFF808080),
     textFaint: Color(0xFFA6A6A6),
     textOnSelection: Color(0xFF000000),
+    // JetBrains Light 对齐的语法色。
+    syntaxKeyword: Color(0xFF0033B3),
+    syntaxString: Color(0xFF067D06),
+    syntaxNumber: Color(0xFF1750EB),
+    syntaxComment: Color(0xFF8C8C8C),
+    syntaxType: Color(0xFF6D737A),
+    syntaxFunction: Color(0xFFFCB042),
+    syntaxVariable: Color(0xFF7A7A7A),
+    syntaxConstant: Color(0xFF0451A5),
+    syntaxOperator: Color(0xFF000000),
+    syntaxPunctuation: Color(0xFF000000),
   );
 
   @override
@@ -126,6 +171,16 @@ class IdePalette extends ThemeExtension<IdePalette> {
     Color? textMuted,
     Color? textFaint,
     Color? textOnSelection,
+    Color? syntaxKeyword,
+    Color? syntaxString,
+    Color? syntaxNumber,
+    Color? syntaxComment,
+    Color? syntaxType,
+    Color? syntaxFunction,
+    Color? syntaxVariable,
+    Color? syntaxConstant,
+    Color? syntaxOperator,
+    Color? syntaxPunctuation,
   }) {
     return IdePalette(
       background: background ?? this.background,
@@ -147,6 +202,16 @@ class IdePalette extends ThemeExtension<IdePalette> {
       textMuted: textMuted ?? this.textMuted,
       textFaint: textFaint ?? this.textFaint,
       textOnSelection: textOnSelection ?? this.textOnSelection,
+      syntaxKeyword: syntaxKeyword ?? this.syntaxKeyword,
+      syntaxString: syntaxString ?? this.syntaxString,
+      syntaxNumber: syntaxNumber ?? this.syntaxNumber,
+      syntaxComment: syntaxComment ?? this.syntaxComment,
+      syntaxType: syntaxType ?? this.syntaxType,
+      syntaxFunction: syntaxFunction ?? this.syntaxFunction,
+      syntaxVariable: syntaxVariable ?? this.syntaxVariable,
+      syntaxConstant: syntaxConstant ?? this.syntaxConstant,
+      syntaxOperator: syntaxOperator ?? this.syntaxOperator,
+      syntaxPunctuation: syntaxPunctuation ?? this.syntaxPunctuation,
     );
   }
 
@@ -173,6 +238,16 @@ class IdePalette extends ThemeExtension<IdePalette> {
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
       textFaint: Color.lerp(textFaint, other.textFaint, t)!,
       textOnSelection: Color.lerp(textOnSelection, other.textOnSelection, t)!,
+      syntaxKeyword: Color.lerp(syntaxKeyword, other.syntaxKeyword, t)!,
+      syntaxString: Color.lerp(syntaxString, other.syntaxString, t)!,
+      syntaxNumber: Color.lerp(syntaxNumber, other.syntaxNumber, t)!,
+      syntaxComment: Color.lerp(syntaxComment, other.syntaxComment, t)!,
+      syntaxType: Color.lerp(syntaxType, other.syntaxType, t)!,
+      syntaxFunction: Color.lerp(syntaxFunction, other.syntaxFunction, t)!,
+      syntaxVariable: Color.lerp(syntaxVariable, other.syntaxVariable, t)!,
+      syntaxConstant: Color.lerp(syntaxConstant, other.syntaxConstant, t)!,
+      syntaxOperator: Color.lerp(syntaxOperator, other.syntaxOperator, t)!,
+      syntaxPunctuation: Color.lerp(syntaxPunctuation, other.syntaxPunctuation, t)!,
     );
   }
 }

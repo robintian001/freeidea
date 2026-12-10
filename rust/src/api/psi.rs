@@ -44,11 +44,12 @@ impl From<PsiKind> for HighlightKind {
     }
 }
 
-/// 一段高亮区间（字节偏移，`[start, end)`）。
+/// 一段高亮区间（UTF-16 code unit 偏移，`[start, end)`）。
 ///
-/// 起点/终点是 buffer 文本的 UTF-8 字节索引，Dart 侧上色时按每行长度换算成
-/// re_editor 需要的 (line,col)。列表按 start 升序、同起点按 end 升序，窄区间
-/// 排在后——按序上色时后者覆盖前者，实现"函数名 > identifier"等优先级。
+/// 边界层已把 [crate::psi] 的 UTF-8 byte 偏移换算成 UTF-16 code unit 偏移——
+/// 与 Dart `String.length` / `substring` 索引一致，Dart 侧按每行 utf16 起点切片
+/// 就能直接喂给 re_editor 的 `spanBuilder`。列表按 start 升序、同起点按 end 升序，
+/// 窄区间排在后；上色时后者覆盖前者，实现"函数名 > identifier"等优先级。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HighlightSpan {
     pub start: u32,
@@ -66,7 +67,7 @@ impl From<PsiSpan> for HighlightSpan {
     }
 }
 
-/// 对已打开的 buffer 产高亮 span 列表。
+/// 对已打开的 buffer 产高亮 span 列表（UTF-16 code unit 偏移）。
 ///
 /// 语言由 buffer 关联的文件扩展名推断；不支持的扩展名返回 `Ok(vec![])`
 /// （不是错误——Dart 侧看到空列表就不着色）。buffer 不存在 / 读文本失败时返回 Err。
@@ -81,8 +82,40 @@ pub fn highlight_buffer(buffer_id: i64) -> Result<Vec<HighlightSpan>, String> {
     let Some(lang) = LanguageId::from_extension(ext) else {
         return Ok(Vec::new());
     };
-    let spans = psi::highlight(lang, &text).map_err(|e| e.to_string())?;
-    Ok(spans.into_iter().map(HighlightSpan::from).collect())
+    let raw = psi::highlight(lang, &text).map_err(|e| e.to_string())?;
+    // byte → utf16 换算：ASCII 直通，非 ASCII 走 char_indices 表 + 二分。
+    Ok(convert_spans_to_utf16(&text, raw))
+}
+
+/// 把 tree-sitter 的 byte 偏移 span 换算成 UTF-16 code unit 偏移。
+///
+/// ASCII 快路径零成本；含多字节字符时按 char 边界建有序表，span 端点二分查表；
+/// 若端点落在 char 中间（tree-sitter 不应产生，但兜底防越界），回退到前一个边界。
+fn convert_spans_to_utf16(text: &str, raw: Vec<PsiSpan>) -> Vec<HighlightSpan> {
+    if text.is_ascii() {
+        return raw.into_iter().map(HighlightSpan::from).collect();
+    }
+    let mut map: Vec<(u32, u32)> = Vec::with_capacity(text.chars().count() + 1);
+    let mut utf16_pos: u32 = 0;
+    for (byte_pos, ch) in text.char_indices() {
+        map.push((byte_pos as u32, utf16_pos));
+        utf16_pos += ch.len_utf16() as u32;
+    }
+    map.push((text.len() as u32, utf16_pos));
+    let lookup = |byte: u32| -> u32 {
+        match map.binary_search_by_key(&byte, |&(b, _)| b) {
+            Ok(i) => map[i].1,
+            Err(0) => 0,
+            Err(i) => map[i - 1].1,
+        }
+    };
+    raw.into_iter()
+        .map(|s| HighlightSpan {
+            start: lookup(s.start),
+            end: lookup(s.end),
+            kind: HighlightKind::from(s.kind),
+        })
+        .collect()
 }
 
 /// 扩展名 → 语言标识（小写串，如 "rust"/"dart"）；未识别返回 `None`。
@@ -164,5 +197,24 @@ mod tests {
     #[test]
     fn highlight_buffer_missing_id_errors() {
         assert!(highlight_buffer(999_999).is_err());
+    }
+
+    /// 验收 UTF-16 换算：多字节中文 string literal 的 span 在 Dart `String` 索引下
+    /// 仍能 `substring` 拿到完整的 `"中文"`（而非因 UTF-8 byte 长度而拉长到分号后）。
+    #[test]
+    fn highlight_buffer_returns_utf16_offsets() {
+        let tmp = TempDir::new().unwrap();
+        let code = "fn main() { let s = \"中文\"; }";
+        let path = write_fixture(&tmp, "u.rs", code);
+        let id = buffer::open(&path).unwrap();
+        let spans = highlight_buffer(id).unwrap();
+        let s = spans
+            .iter()
+            .find(|x| x.kind == HighlightKind::String)
+            .expect("string span");
+        let utf16: Vec<u16> = code.encode_utf16().collect();
+        let got = String::from_utf16(&utf16[(s.start as usize)..(s.end as usize)]).unwrap();
+        assert_eq!(got, "\"中文\"", "utf16 slicing mismatch: {s:?}");
+        buffer::close(id);
     }
 }
