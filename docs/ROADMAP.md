@@ -62,7 +62,7 @@
 - [x] Find/Replace 基础版：编辑器内查找高亮 + 逐个/全部替换，Edit 菜单 Find.../Replace... 接真（复用 re_editor CodeFindController，Ctrl+F/H/Esc 内置，New UI 自绘栏）
 - [x] Tab 右键菜单：Close / Close Other Tabs / Close Tabs to the Right / Close All Tabs（showMenu 避开主击手势；notifier 新增 closeOthers/closeRight/closeAll）
 - [ ] 项目视图右键菜单：新建文件/目录、删除、重命名（依赖 fs 写/删接口，需扩 `api/fs.rs`）
-- [ ] 状态栏交互壳：编码 / 缩进 / 语言 做成可点下拉（动作先占位）
+- [x] 状态栏交互壳：编码 / 缩进 / 语言 拆为三个可点片段，弹 New UI 下拉（选中更新标签；真实副作用待 M4/M5）
 - [ ] Settings 对话框壳：预留主题切换（light/dark）、编辑器字号等（先 UI 骨架 + 少量生效项）
 - [ ] `(可选)` light 主题第二套 token（与 dark 并存，可切换）
 - [ ] `(可选)` 真 JetBrains 风格文件类型 SVG 图标集（替换现 Material 近似）

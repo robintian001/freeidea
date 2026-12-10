@@ -413,4 +413,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(editorTabsProvider).tabs, isEmpty);
   });
+
+  testWidgets('Status bar encoding chip opens menu and updates label',
+      (tester) async {
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    // 默认显示 UTF-8 / 4 spaces / Plain Text（无文件）。
+    expect(find.text('UTF-8'), findsOneWidget);
+    expect(find.text('4 spaces'), findsOneWidget);
+    expect(find.text('Plain Text'), findsOneWidget);
+
+    // 点编码片段→弹出下拉→选 UTF-16。
+    await tester.tap(find.text('UTF-8'));
+    await tester.pumpAndSettle();
+    expect(find.text('ISO-8859-1'), findsOneWidget); // 菜单选项已展开
+    await tester.tap(find.text('UTF-16'));
+    await tester.pumpAndSettle();
+
+    // 标签更新为 UTF-16，UTF-8 不再可见。
+    expect(find.text('UTF-16'), findsOneWidget);
+    expect(find.text('UTF-8'), findsNothing);
+  });
 }
