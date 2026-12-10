@@ -45,6 +45,9 @@ class IdeColors {
   /// 文件夹图标色（New UI 已去黄，改冷灰蓝 #7CA0CF）。
   static const Color folder = Color(0xFF7CA0CF);
 
+  /// 编辑器当前行高亮底（New UI 深色下极淡提亮）。
+  static const Color currentLine = Color(0xFF26282E);
+
   /// 编辑器行号（非活动行）色。
   static const Color gutter = Color(0xFF606366);
 

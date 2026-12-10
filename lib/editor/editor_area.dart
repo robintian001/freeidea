@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/editor/code_editor.dart';
 import 'package:freeidea/editor/editor_tab.dart';
+import 'package:freeidea/project/file_tree_widget.dart' show fileIconFor;
 
 class EditorArea extends ConsumerWidget {
   const EditorArea({super.key});
@@ -62,22 +63,25 @@ class _TabBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(editorTabsProvider.notifier);
     return Container(
-      height: 34,
-      color: IdeColors.header,
+      height: IdeSpacing.tabBarHeight,
+      decoration: const BoxDecoration(
+        color: IdeColors.header,
+        border: Border(bottom: BorderSide(color: IdeColors.borderSubtle)),
+      ),
       child: state.tabs.isEmpty
           ? const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10),
+              padding: EdgeInsets.symmetric(horizontal: 12),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'No editor tab',
-                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                  style: TextStyle(color: IdeColors.textMuted, fontSize: 12),
                 ),
               ),
             )
           : SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.only(left: 6),
               child: Row(
                 children: [
                   for (var i = 0; i < state.tabs.length; i++)
@@ -94,7 +98,7 @@ class _TabBar extends ConsumerWidget {
   }
 }
 
-class _Tab extends StatelessWidget {
+class _Tab extends StatefulWidget {
   final EditorTab tab;
   final bool active;
   final VoidCallback onTap;
@@ -108,39 +112,68 @@ class _Tab extends StatelessWidget {
   });
 
   @override
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: active ? IdeColors.background : Colors.transparent,
-          border: Border(
-            right: BorderSide(color: Colors.white10),
-            top: active
-                ? const BorderSide(color: IdeColors.accent, width: 2)
-                : BorderSide.none,
+    final tab = widget.tab;
+    final active = widget.active;
+    // New UI：活动 Tab 用编辑器底 + 顶部圆角区分（无彩色顶边）；非活动悬停淡亮。
+    // 关闭 ×：悬停时总显；活动且不脏时常显；脏时未悬停显示 ● 点。
+    final showClose = _hover || (active && !tab.dirty);
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: InkWell(
+        onTap: widget.onTap,
+        child: Container(
+          height: IdeSpacing.tabBarHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: active
+                ? IdeColors.background
+                : (_hover ? IdeColors.controls : Colors.transparent),
+            borderRadius: active
+                ? const BorderRadius.vertical(
+                    top: Radius.circular(IdeSpacing.tabRadius),
+                  )
+                : BorderRadius.zero,
+            border: Border(
+              right: active
+                  ? BorderSide.none
+                  : const BorderSide(color: IdeColors.borderSubtle),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Text(
-              tab.name,
-              style: TextStyle(
-                color: active ? Colors.white : Colors.white70,
-                fontSize: 12,
+          child: Row(
+            children: [
+              Icon(
+                fileIconFor(tab.name),
+                size: 16,
+                color: active ? IdeColors.textPrimary : IdeColors.textSecondary,
               ),
-            ),
-            if (tab.dirty) ...[
-              const SizedBox(width: 6),
-              const Icon(Icons.circle, size: 8, color: IdeColors.accent),
+              const SizedBox(width: 7),
+              Text(
+                tab.name,
+                style: TextStyle(
+                  color: active ? IdeColors.textPrimary : IdeColors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (showClose)
+                InkWell(
+                  onTap: widget.onClose,
+                  child: const Icon(Icons.close,
+                      size: 14, color: IdeColors.textMuted),
+                )
+              else if (tab.dirty)
+                const Icon(Icons.circle, size: 8, color: IdeColors.accent),
             ],
-            const SizedBox(width: 8),
-            InkWell(
-              onTap: onClose,
-              child: const Icon(Icons.close, size: 13, color: Colors.white38),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -156,11 +189,11 @@ class _EmptyHint extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: const [
-          Icon(Icons.code, size: 48, color: Colors.white24),
+          Icon(Icons.code, size: 48, color: IdeColors.textFaint),
           SizedBox(height: 12),
           Text(
             'Select a file from the Project view to open it in an editor.',
-            style: TextStyle(color: Colors.white38, fontSize: 13),
+            style: TextStyle(color: IdeColors.textMuted, fontSize: 13),
           ),
         ],
       ),

@@ -108,13 +108,48 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
       color: IdeColors.background,
       child: CodeEditor(
         controller: _controller,
+        indicatorBuilder: _buildIndicator,
         style: const CodeEditorStyle(
-          fontFamily: 'JetBrainsMono',
-          fontSize: 14,
-          fontHeight: 1.5,
-          textColor: Colors.white,
-          // re_editor 0.10 的 CodeEditorStyle 无 lineNumberStyle 字段，
-          // 行号样式通过 indicatorBuilder 自定义（此处使用默认）。
+          fontFamily: IdeFonts.editor,
+          fontSize: IdeFonts.editorSize,
+          fontHeight: IdeFonts.editorLineHeight,
+          textColor: IdeColors.textPrimary,
+          backgroundColor: IdeColors.background,
+          selectionColor: IdeColors.selection,
+          highlightColor: IdeColors.currentLine,
+          cursorColor: IdeColors.accent,
+          cursorLineColor: IdeColors.borderSubtle,
+        ),
+      ),
+    );
+  }
+
+  /// New UI 行号栏：编辑器底色 + 冷灰行号（当前行提亮），右侧靠 highlightColor 区分当前行。
+  Widget _buildIndicator(
+    BuildContext context,
+    CodeLineEditingController controller,
+    CodeChunkController chunkController,
+    CodeIndicatorValueNotifier notifier,
+  ) {
+    return Container(
+      color: IdeColors.background,
+      padding: const EdgeInsets.only(left: 12, right: 10),
+      alignment: Alignment.centerRight,
+      child: DefaultCodeLineNumber(
+        controller: controller,
+        notifier: notifier,
+        minNumberCount: 2,
+        textStyle: const TextStyle(
+          fontFamily: IdeFonts.editor,
+          fontSize: IdeFonts.editorSize,
+          height: IdeFonts.editorLineHeight,
+          color: IdeColors.gutter,
+        ),
+        focusedTextStyle: const TextStyle(
+          fontFamily: IdeFonts.editor,
+          fontSize: IdeFonts.editorSize,
+          height: IdeFonts.editorLineHeight,
+          color: IdeColors.gutterActive,
         ),
       ),
     );

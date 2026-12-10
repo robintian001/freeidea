@@ -16,6 +16,26 @@ import 'package:freeidea/services/project_service.dart';
 
 import 'file_node.dart';
 
+/// 按扩展名给文件挑一个近似 JetBrains 文件类型的图标（Tab / 树共用）。
+IconData fileIconFor(String name) {
+  final lower = name.toLowerCase();
+  if (lower.endsWith('.dart')) return Icons.flutter_dash;
+  if (lower.endsWith('.rs')) return Icons.settings_outlined;
+  if (lower.endsWith('.md')) return Icons.description_outlined;
+  if (lower.endsWith('.toml') ||
+      lower.endsWith('.yaml') ||
+      lower.endsWith('.yml')) {
+    return Icons.settings_suggest_outlined;
+  }
+  if (lower.endsWith('.json')) return Icons.data_object_outlined;
+  if (lower.endsWith('.png') ||
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.svg')) {
+    return Icons.image_outlined;
+  }
+  return Icons.insert_drive_file_outlined;
+}
+
 class FileTreeWidget extends ConsumerWidget {
   /// 根路径；默认取 [projectRootProvider]。
   final String? rootOverride;
@@ -193,7 +213,7 @@ class _FileNodeRow extends ConsumerWidget {
           children: [
             const SizedBox(width: 16), // 占位对齐 arrow
             Icon(
-              _iconFor(node.name),
+              fileIconFor(node.name),
               size: 14,
               color: Colors.grey.shade500,
             ),
@@ -209,24 +229,5 @@ class _FileNodeRow extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  static IconData _iconFor(String name) {
-    final lower = name.toLowerCase();
-    if (lower.endsWith('.dart')) return Icons.flutter_dash;
-    if (lower.endsWith('.rs')) return Icons.settings_outlined;
-    if (lower.endsWith('.md')) return Icons.description_outlined;
-    if (lower.endsWith('.toml') ||
-        lower.endsWith('.yaml') ||
-        lower.endsWith('.yml')) {
-      return Icons.settings_suggest_outlined;
-    }
-    if (lower.endsWith('.json')) return Icons.data_object_outlined;
-    if (lower.endsWith('.png') ||
-        lower.endsWith('.jpg') ||
-        lower.endsWith('.svg')) {
-      return Icons.image_outlined;
-    }
-    return Icons.insert_drive_file_outlined;
   }
 }
