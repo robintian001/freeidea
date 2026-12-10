@@ -6,13 +6,14 @@
 // 节点。测试用假 FsService 覆盖 provider，避免依赖 Rust FFI 与真实磁盘。
 //
 // 断言刻意只覆盖文案，不锁死布局尺寸，方便后续视觉微调。
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freeidea/app/freeidea_app.dart';
 import 'package:freeidea/editor/code_editor.dart';
 import 'package:freeidea/editor/editor_area.dart';
 import 'package:freeidea/editor/editor_tab.dart';
+import 'package:freeidea/editor/find_bar.dart';
 import 'package:freeidea/services/editor_service.dart';
 import 'package:freeidea/services/fs_service.dart';
 import 'package:freeidea/services/project_service.dart';
@@ -244,12 +245,71 @@ void main() {
     expect(
         container.read(activeEditorRegistryProvider).controller, isNotNull);
 
-    // Edit 下拉渲染三项。
+    // Edit 下拉渲染四项（Undo/Redo/Find/Replace）。
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Undo'), findsOneWidget);
     expect(find.text('Redo'), findsOneWidget);
-    expect(find.text('Find/Replace'), findsOneWidget);
+    expect(find.text('Find...'), findsOneWidget);
+    expect(find.text('Replace...'), findsOneWidget);
+    // 打开文件后查找控制器已注册。
+    expect(
+        container.read(activeEditorRegistryProvider).findController, isNotNull);
+  });
+
+  testWidgets('Edit > Find opens the New UI find bar and binds input',
+      (tester) async {
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() { main(); }',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    final findController =
+        container.read(activeEditorRegistryProvider).findController!;
+    // 未唤起时查找栏内容隐藏（IdeaFindBar 常驻但 value==null 时不渲染输入框）。
+    expect(find.text('Find'), findsNothing);
+
+    // Edit > Find... 唤起查找栏（findMode 同步置 value）。
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find...'));
+    await tester.pumpAndSettle();
+    expect(findController.value, isNotNull);
+    expect(find.text('Find'), findsOneWidget);
+
+    // 查找输入框绑定到控制器的 findInputController，输入同步回填 pattern。
+    final field = find
+        .descendant(
+            of: find.byType(IdeaFindBar), matching: find.byType(TextField))
+        .first;
+    await tester.enterText(field, 'main');
+    await tester.pumpAndSettle();
+    expect(findController.findInputController.text, 'main');
+    expect(findController.value!.option.pattern, 'main');
+
+    // 点 Close 关闭查找栏（value 置 null，输入框消失）。
+    await tester.tap(find.descendant(
+      of: find.byType(IdeaFindBar),
+      matching: find.byIcon(Icons.close),
+    ));
+    await tester.pumpAndSettle();
+    expect(findController.value, isNull);
+    expect(find.text('Find'), findsNothing);
   });
 
   testWidgets('Edit > Undo reverts a real edit in the active editor',

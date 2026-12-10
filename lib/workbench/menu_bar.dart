@@ -2,8 +2,8 @@
 //
 // 命名取 TopMenuBar 而非 MenuBar，避免与 Flutter Material 自带的 MenuBar 类名冲突。
 //
-// M2：File / Edit 菜单已接 editorTabsProvider / activeEditorControllerProvider
-// （Save / Save All / Close / Undo / Redo）；其余菜单暂保留纯文本占位，
+// M2：File / Edit 菜单已接 editorTabsProvider / activeEditorRegistryProvider
+// （Save / Save All / Close / Undo / Redo / Find / Replace）；其余菜单暂保留纯文本占位，
 // 待引入 [ActionRegistry] 后统一替换为可派发动作的下拉。
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -99,7 +99,7 @@ class _FileMenu extends ConsumerWidget {
   }
 }
 
-/// Edit 下拉：Undo / Redo 接当前激活编辑器控制器；Find 暂为禁用占位（M3）。
+/// Edit 下拉：Undo / Redo 接当前激活编辑器控制器；Find / Replace 唤起查找栏。
 class _EditMenu extends ConsumerWidget {
   const _EditMenu();
 
@@ -109,19 +109,23 @@ class _EditMenu extends ConsumerWidget {
       tooltip: 'Edit',
       offset: const Offset(0, 28),
       onSelected: (value) {
-        final controller = ref.read(activeEditorRegistryProvider).controller;
+        final registry = ref.read(activeEditorRegistryProvider);
         switch (value) {
           case 'undo':
-            controller?.undo();
+            registry.controller?.undo();
           case 'redo':
-            controller?.redo();
+            registry.controller?.redo();
           case 'find':
-            break; // 占位：真实查找替换随 M3 终端/搜索一同落地。
+            registry.findController?.findMode();
+          case 'replace':
+            registry.findController?.replaceMode();
         }
       },
       itemBuilder: (context) {
         // 弹出时读取实时控制器状态决定可用性（与 re_editor 内置撤销共享同一历史）。
-        final controller = ref.read(activeEditorRegistryProvider).controller;
+        final registry = ref.read(activeEditorRegistryProvider);
+        final controller = registry.controller;
+        final canFind = registry.findController != null;
         return [
           PopupMenuItem<String>(
             value: 'undo',
@@ -134,10 +138,15 @@ class _EditMenu extends ConsumerWidget {
             child: const _MenuRow('Redo', 'Ctrl+Shift+Z'),
           ),
           const PopupMenuDivider(),
-          const PopupMenuItem<String>(
+          PopupMenuItem<String>(
             value: 'find',
-            enabled: false,
-            child: _MenuRow('Find/Replace', 'M3'),
+            enabled: canFind,
+            child: const _MenuRow('Find...', 'Ctrl+F'),
+          ),
+          PopupMenuItem<String>(
+            value: 'replace',
+            enabled: canFind,
+            child: const _MenuRow('Replace...', 'Ctrl+H'),
           ),
         ];
       },
