@@ -132,4 +132,39 @@ void main() {
     expect(fs.writes.length, 1);
     expect(state().active!.dirty, isFalse);
   });
+
+  test('saveAll writes every dirty tab and clears their flags', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart');
+    final aId = state().tabs[0].bufferId;
+    final bId = state().tabs[1].bufferId;
+    svc.edit(aId, const EditRange(0, 0, 0, 0), 'A'); // 'Ahello'
+    notifier().markDirty('/a.dart', true);
+    svc.edit(bId, const EditRange(0, 0, 0, 0), 'B'); // 'Bworld'
+    notifier().markDirty('/b.dart', true);
+
+    expect(notifier().saveAll(), 2);
+    expect(fs.disk['/a.dart'], 'Ahello');
+    expect(fs.disk['/b.dart'], 'Bworld');
+    expect(state().tabs.every((t) => !t.dirty), isTrue);
+  });
+
+  test('saveAll skips clean tabs', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart');
+    notifier().markDirty('/b.dart', true);
+
+    expect(notifier().saveAll(), 1);
+    expect(fs.writes.map((w) => w.$1), ['/b.dart']);
+  });
+
+  test('closeActive closes the current tab', () {
+    notifier().openFile('/a.dart');
+    notifier().openFile('/b.dart'); // active = 1
+    final bId = state().active!.bufferId;
+    notifier().closeActive();
+    expect(svc.closed, contains(bId));
+    expect(state().tabs.length, 1);
+    expect(state().active!.path, '/a.dart');
+  });
 }

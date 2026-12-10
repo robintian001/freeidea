@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freeidea/app/freeidea_app.dart';
 import 'package:freeidea/editor/code_editor.dart';
+import 'package:freeidea/editor/editor_area.dart';
+import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/services/editor_service.dart';
 import 'package:freeidea/services/fs_service.dart';
 import 'package:freeidea/services/project_service.dart';
@@ -18,7 +20,8 @@ import 'package:freeidea/services/project_service.dart';
 import '../support/fake_editor_service.dart';
 
 class _FakeFsService extends FsService {
-  const _FakeFsService();
+  final List<(String, String)> writes = [];
+  final Map<String, String> disk = {};
 
   static FileNode _dir(String name, String path) => FileNode(
         name: name,
@@ -58,6 +61,12 @@ class _FakeFsService extends FsService {
 
   @override
   String readHead(String path, {int maxBytes = 4096}) => '';
+
+  @override
+  void write(String path, String content) {
+    writes.add((path, content));
+    disk[path] = content;
+  }
 }
 
 Widget _wrap(Widget child, {required List<Override> overrides}) {
@@ -65,17 +74,11 @@ Widget _wrap(Widget child, {required List<Override> overrides}) {
 }
 
 void main() {
-  final fakeOverrides = <Override>[
-    fsServiceProvider.overrideWithValue(const _FakeFsService()),
-  ];
-
   // projectRootProvider 是 StateProvider，overrideWith 需要一个 builder。
-  // 用非 const 列表在 setUp 里现拼。
-  final rootOverride =
-      projectRootProvider.overrideWith((_) => '/fake/root');
+  final rootOverride = projectRootProvider.overrideWith((_) => '/fake/root');
 
   setUp(() {
-    // 默认 widget test 页面 800x600，TopMenuBar 的 12 个菜单项会横向溢出 129px，
+    // 默认 widget test 页面 800x600，TopMenuBar 的菜单项会横向溢出，
     // 导致断言前就有 rendering exception。把窗口人为刷大。
     final binding = TestWidgetsFlutterBinding.instance;
     binding.window.physicalSizeTestValue = const Size(2400, 1600);
@@ -83,11 +86,15 @@ void main() {
     addTearDown(binding.window.clearPhysicalSizeTestValue);
     addTearDown(binding.window.clearDevicePixelRatioTestValue);
   });
+
   testWidgets('Renders workbench chrome without touching Rust FFI',
       (tester) async {
     await tester.pumpWidget(_wrap(
       const FreeideaApp(),
-      overrides: [...fakeOverrides, rootOverride],
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+      ],
     ));
     await tester.pumpAndSettle();
     // Menu bar
@@ -111,7 +118,10 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_wrap(
       const FreeideaApp(),
-      overrides: [...fakeOverrides, rootOverride],
+      overrides: [
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
+        rootOverride,
+      ],
     ));
     await tester.pumpAndSettle();
 
@@ -132,7 +142,7 @@ void main() {
     await tester.pumpWidget(_wrap(
       const FreeideaApp(),
       overrides: [
-        ...fakeOverrides,
+        fsServiceProvider.overrideWithValue(_FakeFsService()),
         rootOverride,
         editorServiceProvider.overrideWithValue(editor),
       ],
@@ -151,5 +161,57 @@ void main() {
     // 打开一个 Tab 且内容区渲染出 buffer 驱动的编辑器。
     expect(find.byType(CodeEditorWidget), findsOneWidget);
     expect(editor.opened.length, 1);
+  });
+
+  testWidgets('File > Save persists the active buffer and clears dirty UI',
+      (tester) async {
+    final fs = _FakeFsService();
+    final editor = FakeEditorService({
+      '/fake/root/lib/main.dart': 'void main() {}',
+    });
+    await tester.pumpWidget(_wrap(
+      const FreeideaApp(),
+      overrides: [
+        fsServiceProvider.overrideWithValue(fs),
+        rootOverride,
+        editorServiceProvider.overrideWithValue(editor),
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    // 打开 main.dart。
+    await tester.tap(find.text('lib'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('main.dart'));
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(EditorArea)),
+    );
+    // 模拟一次编辑：改缓冲内容并置脏（绕开直接驱动 re_editor 文本框）。
+    final id = container.read(editorTabsProvider).active!.bufferId;
+    editor.edit(id, const EditRange(0, 0, 0, 0), 'X'); // 'Xvoid main() {}'
+    container.read(editorTabsProvider.notifier).markDirty(
+          '/fake/root/lib/main.dart',
+          true,
+        );
+    await tester.pumpAndSettle();
+
+    // 状态栏出现未保存计数。
+    expect(find.text('1 unsaved'), findsOneWidget);
+
+    // 打开 File 菜单并点击 Save。
+    await tester.tap(find.text('File'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    // 写盘发生、脏位清除、计数消失。
+    expect(fs.writes, [
+      ('/fake/root/lib/main.dart', 'Xvoid main() {}'),
+    ]);
+    expect(container.read(editorTabsProvider).active!.dirty, isFalse);
+    expect(find.text('1 unsaved'), findsNothing);
   });
 }

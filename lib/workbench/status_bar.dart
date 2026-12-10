@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/app/theme.dart';
+import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/project/file_node.dart';
 
 class StatusBar extends ConsumerWidget {
@@ -15,6 +16,8 @@ class StatusBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedFileProvider);
     final language = _languageOf(selected);
+    final tabs = ref.watch(editorTabsProvider);
+    final unsaved = tabs.tabs.where((t) => t.dirty).length;
     return Container(
       height: 25,
       color: IdeColors.panel,
@@ -22,9 +25,22 @@ class StatusBar extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'master*',
-            style: TextStyle(fontSize: 11, color: Colors.white70),
+          Row(
+            children: [
+              const Text(
+                'master*',
+                style: TextStyle(fontSize: 11, color: Colors.white70),
+              ),
+              if (unsaved > 0) ...[
+                const SizedBox(width: 10),
+                const Icon(Icons.circle, size: 7, color: IdeColors.accent),
+                const SizedBox(width: 4),
+                Text(
+                  '$unsaved unsaved',
+                  style: const TextStyle(fontSize: 11, color: Colors.white70),
+                ),
+              ],
+            ],
           ),
           Text(
             'UTF-8 | 4 spaces | $language',

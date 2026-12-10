@@ -19,13 +19,18 @@ class EditorArea extends ConsumerWidget {
     final tabs = ref.watch(editorTabsProvider);
     final active = tabs.active;
     final notifier = ref.read(editorTabsProvider.notifier);
-    // Ctrl/Cmd+S 保存当前激活 Tab。作为编辑器祖先，未被子控件消费的按键会气泡到此。
+    // Ctrl/Cmd+S 保存、Ctrl/Cmd+W 关闭当前激活 Tab。作为编辑器祖先，未被子控件
+    // 消费的按键会气泡到此。
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): () =>
             notifier.saveActive(),
         const SingleActivator(LogicalKeyboardKey.keyS, meta: true): () =>
             notifier.saveActive(),
+        const SingleActivator(LogicalKeyboardKey.keyW, control: true): () =>
+            notifier.closeActive(),
+        const SingleActivator(LogicalKeyboardKey.keyW, meta: true): () =>
+            notifier.closeActive(),
       },
       child: Container(
         color: IdeColors.background,

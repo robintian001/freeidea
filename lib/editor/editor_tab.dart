@@ -120,6 +120,24 @@ class EditorTabsNotifier extends Notifier<EditorTabsState> {
     if (tab == null) return false;
     return saveFile(tab.path);
   }
+
+  /// 保存所有脏 Tab（File → Save All）；返回实际写入个数。
+  int saveAll() {
+    // 快照脏路径，避免 saveFile 内部 markDirty 在迭代过程中改动 state。
+    final dirtyPaths =
+        state.tabs.where((t) => t.dirty).map((t) => t.path).toList();
+    var n = 0;
+    for (final p in dirtyPaths) {
+      if (saveFile(p)) n++;
+    }
+    return n;
+  }
+
+  /// 关闭当前激活 Tab（File → Close Editor / Ctrl+W）。
+  void closeActive() {
+    if (state.activeIndex < 0) return;
+    closeAt(state.activeIndex);
+  }
 }
 
 extension on EditorTabsState {
