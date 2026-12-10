@@ -1,0 +1,102 @@
+# freeidea 路线图与进度台账（唯一真源）
+
+> 这是工程的单一 backlog。每天的推进都从这里取"下一个最小步"，做完即更新状态并提交。
+> 目的：项目庞大、周期长，用实体台账防止跨会话失忆、重复劳动或走弯路。
+
+## 推进节奏（每个小步都照做）
+1. 从本文件挑/确认下一个最小步（一次只做一件、可独立提交）。
+2. 写代码（遵守 `lib/app/theme.dart` token 单源、组件内不出现 hex 字面量）。
+3. 验证三件套（改到 `rust/src/api/**` 需先重跑 codegen，见下）：
+   - `flutter analyze` → No issues
+   - `flutter test` → 全绿（当前基线 32 个用例）
+   - `flutter build linux --debug` → ✓
+4. 结构性改动额外跑运行冒烟：`DISPLAY=:0 ./build/linux/x64/debug/bundle/freeidea`，
+   日志 `grep` 零 `EXCEPTION/RenderFlex/Bad state`（`Timed out waiting for OpenGL frame`
+   是 WSLg 无合成器警告，非崩溃，可忽略）。
+5. 独立提交（信息说清改了哪个模块、验证结论），并回到本文件更新勾选。
+
+## 环境与约束（每次开工前留意）
+- 跑 cargo/flutter/git 前：`export NO_PROXY=127.0.0.1,localhost,::1,0.0.0.0` 且 unset 代理；
+  git 访问 `~/.ssh` 需提升权限。
+- 改 `rust/src/api/**` 后必须重跑 `flutter_rust_bridge_codegen generate`（二进制在
+  `~/.cargo/bin`），并把 `lib/src/rust/**` 的 diff 一并提交；生成物禁止手改。
+- 主要开发目标 Linux（WSLg）；Web 目标未适配。
+- 本地 Flutter SDK 是 material_ui 的 fork，`analysis_options.yaml` 保留了
+  `deprecated_member_use` 豁免（非包问题）。
+
+## 状态图例
+`[x]` 已完成并合入 · `[~]` 进行中 · `[ ]` 待办 · `(可选)` 视反馈/价值决定是否做
+
+---
+
+## M1 骨架 + 真实文件树 —— ✅ 完成
+- [x] main.dart 拆分为 workbench / project / editor
+- [x] Riverpod 服务图 + fake service 注入点
+- [x] Rust `api/fs.rs` 懒加载目录树 + 忽略规则 + fixtures 测试
+- [x] 工程化收尾：移除死依赖、主题 token 化、最小 CI（GitHub Actions）、cargo-deny
+- [x] buffer/psi/index/lang/vcs/terminal/run/plugin 空 `mod.rs` 锚点
+
+## M2 编辑器内核 —— ✅ 完成
+- [x] `core/text` 文本坐标地基（UTF-16 列 + 行索引换算）
+- [x] `buffer` ropey 内核 + BufferId 句柄 FFI（大文本不进参数）
+- [x] 编辑器接 Rust buffer：多 Tab、打开文件、编辑最小 diff 单向回写
+- [x] 保存链路：`fs.write_text` FFI + Ctrl/Cmd+S 写盘清脏 + 非脏跳过
+- [x] 保存入口可见化：File 下拉（Save/Save All/Close）+ 状态栏脏计数 + Ctrl/Cmd+W
+- [x] 项目文件树可滚动（修大目录 RenderFlex 溢出）
+- [x] Edit 菜单接真实撤销/重做（活动编辑器控制器注册；与 re_editor 内置共享历史）
+- [ ] `(可选)` Rust buffer.undo 接 UI —— 已评估：re_editor 内置撤销够用、双向回填高成本低收益，暂缓
+
+## M2.5 New UI 视觉保真 —— ✅ 完成（微调持续，见"当前主攻"）
+- [x] P1 主题地基切 IntelliJ IDEA New UI Dark（精确色板 + IdeFonts + 度量 token + useMaterial3）
+- [x] P2 编辑器表面：圆角 Tab + 文件图标 + 行号 gutter + 光标/选区/当前行
+- [x] P3 工具窗口条（左/右 activity bar）与 New UI 布局重排 + Terminal 面板观感
+- [x] P4 顶部/底部 chrome（菜单 hover / 工具栏 / 面包屑 / 状态栏）
+- [x] P5 文件树精修（定高行 / 旋转 chevron / 缩进对齐 / 选中色）
+- [x] 内嵌 JetBrains Mono（pubspec 注册四字重 + 仓库卫生 gitignore 整包）
+
+---
+
+## 当前主攻：视觉 / 体验打磨（不开新里程碑，先把已有一亩三分地做精细）
+> 排序原则：先做"每天用得到、能立刻体感像 IDEA"的；每个都是独立小步。
+- [ ] 并排目测微调：New UI 色值/条高/字距（依赖用户真机对比反馈，随时插单，改动仅 token）
+- [ ] Find/Replace 基础版：编辑器内查找高亮 + 逐个替换，把 Edit 菜单占位项接真（可先纯 Dart）
+- [ ] Tab 右键菜单：关闭其它 / 关闭右侧 / 全部关闭
+- [ ] 项目视图右键菜单：新建文件/目录、删除、重命名（依赖 fs 写/删接口，需扩 `api/fs.rs`）
+- [ ] 状态栏交互壳：编码 / 缩进 / 语言 做成可点下拉（动作先占位）
+- [ ] Settings 对话框壳：预留主题切换（light/dark）、编辑器字号等（先 UI 骨架 + 少量生效项）
+- [ ] `(可选)` light 主题第二套 token（与 dark 并存，可切换）
+- [ ] `(可选)` 真 JetBrains 风格文件类型 SVG 图标集（替换现 Material 近似）
+
+---
+
+## M3 终端 —— ⬜ 未开始（打磨告一段落后启动）
+- [ ] Rust 侧 `terminal` 引 portable-pty，起 PTY 会话
+- [ ] frb Stream 把 PTY 输出以字节流推给 Dart
+- [ ] Dart 侧引 xterm.dart 渲染，替换现占位 Terminal 面板
+- [ ] 多终端 Tab、cwd 跟随项目根、resize 回传
+
+## M4 PSI + 语法高亮 —— ⬜
+- [ ] `psi`/`lang`/`index` 引 tree-sitter，按语言解析
+- [ ] CustomPainter 着色（替换/停用 highlight 包）
+- [ ] 符号索引 → Structure 工具窗口、面包屑可点跳转
+
+## M5 LSP 客户端 —— ⬜
+- [ ] 通用 LSP 客户端（stdio/jsonrpc）
+- [ ] 补全、诊断（波浪线）、悬停；接入 rust-analyzer 验证
+
+## M6 VCS —— ⬜
+- [ ] `vcs` 引 git2；状态探测 + 分支显示接状态栏
+- [ ] diff 视图 + commit 面板（工具条 Commit 图标接真）
+
+## M7 Run/Debug —— ⬜
+- [ ] `run` RunConfiguration + 运行（输出面板）
+- [ ] `DAP` 调试客户端（断点/调用栈，工具条 Debug 接真）
+
+## M8 插件系统 —— ⬜
+- [ ] WASM 或 frb 子模块动态加载扩展点
+
+---
+
+## 维护约定
+- 本文件只增改状态、不随意删历史；大调整在提交信息里说明。
+- 每完成一个 `[ ]`→`[x]` 并附对应 commit（可在行尾标注短 hash）。
