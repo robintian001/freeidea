@@ -100,3 +100,11 @@
 ## 维护约定
 - 本文件只增改状态、不随意删历史；大调整在提交信息里说明。
 - 每完成一个 `[ ]`→`[x]` 并附对应 commit（可在行尾标注短 hash）。
+
+## 已知问题（Known Issues）
+
+### KI-1 WSLg 窗口最大化后鼠标点击落点纵向偏移（未解决，延后）
+- **现象**：Windows 11 + WSL2 + WSLg 下运行 `flutter run -d linux`，窗口刚打开点击正常；点「最大化」后，文件树、菜单等点击落点整体向下/向右偏（点 A 却命中下方相邻行），越靠下偏移越明显。
+- **已排除（非本产品代码）**：文件树布局 rect 像素级规整（行距恒为 `treeRowHeight=24`），命中/绘制无分歧；`GDK_BACKEND=x11` 仍偏；`R` 热重启仍偏；最大化后文字清晰 → 引擎已按新尺寸正确渲染。综合判定为 **WSLg/GTK 在 Windows 非 100% 显示缩放下的鼠标坐标↔逻辑坐标映射 desync**（原生层），与 Dart/Flutter 及 `lib/project/file_tree_widget.dart` 无关。
+- **规避**：① 启动带 `GDK_BACKEND=x11 GDK_SCALE=1 GDK_DPI_SCALE=1`；② 把 Windows「缩放与布局」设为 100% 并注销重登；③ 待评估：runner 启动即全屏并禁用 maximize，绕开该触发路径。
+- **重开条件**：需要真正支持 WSLg 最大化交互时再处理；届时优先验证 ① 能否固化进 `linux/runner/main.cc` 的 `setenv`。
