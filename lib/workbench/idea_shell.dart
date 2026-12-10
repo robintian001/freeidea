@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/editor/editor_area.dart';
 import 'package:freeidea/project/project_view.dart';
+import 'package:freeidea/workbench/structure_panel.dart';
 import 'package:freeidea/workbench/terminal_panel.dart';
 
 import 'breadcrumb.dart';
@@ -27,6 +28,7 @@ class IdeaShell extends StatefulWidget {
 class _IdeaShellState extends State<IdeaShell> {
   bool _showProjectView = true;
   bool _showTerminal = true;
+  bool _showStructure = false;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,9 @@ class _IdeaShellState extends State<IdeaShell> {
                   projectSelected: _showProjectView,
                   onProjectTap: () =>
                       setState(() => _showProjectView = !_showProjectView),
+                  structureSelected: _showStructure,
+                  onStructureTap: () =>
+                      setState(() => _showStructure = !_showStructure),
                   terminalSelected: _showTerminal,
                   onTerminalTap: () =>
                       setState(() => _showTerminal = !_showTerminal),
@@ -67,10 +72,27 @@ class _IdeaShellState extends State<IdeaShell> {
   }
 
   Widget _buildMainArea() {
-    if (!_showProjectView) return const EditorArea();
-    return ResizableSplitRow(
-      left: const ProjectView(),
-      right: const EditorArea(),
+    final editor = const EditorArea();
+    final center = _showProjectView
+        ? ResizableSplitRow(left: const ProjectView(), right: editor)
+        : editor;
+    if (!_showStructure) return center;
+    // Structure 停靠主区右侧（IDEA 允许左右停靠，这里取右侧以免与 Project 争位）。
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: center),
+        Container(
+          width: 220,
+          decoration: BoxDecoration(
+            color: context.ide.panel,
+            border: Border(left: BorderSide(color: context.ide.borderSubtle)),
+          ),
+          child: StructurePanel(
+            onClose: () => setState(() => _showStructure = false),
+          ),
+        ),
+      ],
     );
   }
 

@@ -11,6 +11,8 @@ import 'package:freeidea/app/theme.dart';
 class LeftStripe extends StatelessWidget {
   final bool projectSelected;
   final VoidCallback onProjectTap;
+  final bool structureSelected;
+  final VoidCallback? onStructureTap;
   final bool terminalSelected;
   final VoidCallback? onTerminalTap;
 
@@ -18,6 +20,8 @@ class LeftStripe extends StatelessWidget {
     super.key,
     required this.projectSelected,
     required this.onProjectTap,
+    this.structureSelected = false,
+    this.onStructureTap,
     this.terminalSelected = false,
     this.onTerminalTap,
   });
@@ -36,9 +40,11 @@ class LeftStripe extends StatelessWidget {
             selected: projectSelected,
             onTap: onProjectTap,
           ),
-          const _StripeIcon(
+          _StripeIcon(
             icon: Icons.account_tree_outlined,
             tooltip: 'Structure',
+            selected: structureSelected,
+            onTap: onStructureTap,
           ),
           const _StripeIcon(
             icon: Icons.bookmarks_outlined,

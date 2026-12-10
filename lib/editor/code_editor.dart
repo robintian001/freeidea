@@ -33,10 +33,26 @@ import 'package:freeidea/services/psi_service.dart';
 class ActiveEditorRegistry {
   CodeLineEditingController? controller;
   CodeFindController? findController;
+  CodeScrollController? scrollController;
 }
 
 final activeEditorRegistryProvider =
     Provider<ActiveEditorRegistry>((_) => ActiveEditorRegistry());
+
+/// 把当前挂载编辑器的光标移到 [line]（0-based）并滚动至可见，供 Structure /
+/// 面包屑跳转复用。未挂载编辑器（registry 为空）时为安全 no-op。
+///
+/// selection 直接设；makeVisible 需等布局完成，故放 post-frame 回调。
+void revealEditorLine(ActiveEditorRegistry registry, int line, {int offset = 0}) {
+  final controller = registry.controller;
+  if (controller == null) return;
+  controller.selection = CodeLineSelection.collapsed(index: line, offset: offset);
+  final scroll = registry.scrollController;
+  if (scroll == null) return;
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    scroll.makeVisible(CodeLinePosition(index: line, offset: offset));
+  });
+}
 
 /// 将全局 UTF-16 span 切到单行并按 kind 上色，返回包含同色连续子段合并后的 TextSpan。
 ///
@@ -102,6 +118,7 @@ class CodeEditorWidget extends ConsumerStatefulWidget {
 class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
   late final CodeLineEditingController _controller;
   late final CodeFindController _findController;
+  late final CodeScrollController _scrollController;
   late final ActiveEditorRegistry _registry;
   late String _lastText;
   bool _disposed = false;
@@ -123,6 +140,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
       spanBuilder: _buildSpan,
     );
     _findController = CodeFindController(_controller);
+    _scrollController = CodeScrollController();
     _lastText = _controller.text;
     _lineStartsUtf16 = _computeLineStarts(_lastText);
     _controller.addListener(_onDocumentChanged);
@@ -130,6 +148,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
     _registry = ref.read(activeEditorRegistryProvider);
     _registry.controller = _controller;
     _registry.findController = _findController;
+    _registry.scrollController = _scrollController;
     // 首屏高亮放到 microtask，避免 FFI 同步 parse 拖慢 initState；同帧结束后再刷。
     scheduleMicrotask(_refreshHighlights);
   }
@@ -247,10 +266,14 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
     if (_registry.findController == _findController) {
       _registry.findController = null;
     }
+    if (_registry.scrollController == _scrollController) {
+      _registry.scrollController = null;
+    }
     if (_registry.controller == _controller) {
       _registry.controller = null;
     }
     _findController.dispose();
+    _scrollController.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -264,6 +287,7 @@ class _CodeEditorWidgetState extends ConsumerState<CodeEditorWidget> {
       color: ide.background,
       child: CodeEditor(
         controller: _controller,
+        scrollController: _scrollController,
         indicatorBuilder: (context, controller, chunkController, notifier) =>
             _buildIndicator(controller, notifier, fontSize, ide),
         findController: _findController,

@@ -9,7 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:freeidea/src/rust/api/psi.dart' as psi;
 
-export 'package:freeidea/src/rust/api/psi.dart' show HighlightKind, HighlightSpan;
+export 'package:freeidea/src/rust/api/psi.dart'
+    show HighlightKind, HighlightSpan, Symbol, SymbolKind;
 
 /// PSI 层统一异常。UI 侧着色失败可静默降级（当无 span 处理）。
 class PsiException implements Exception {
@@ -39,6 +40,16 @@ class PsiService {
       return psi.detectLanguage(extension_: extension);
     } catch (e) {
       throw PsiException('detectLanguage($extension) failed: $e');
+    }
+  }
+
+  /// 对已打开的 buffer 产符号定义列表（行升序）。未知扩展名返回空列表；
+  /// buffer 失效或 Rust 侧报错时抛 [PsiException]。
+  List<psi.Symbol> symbols(int bufferId) {
+    try {
+      return psi.findSymbols(bufferId: bufferId);
+    } catch (e) {
+      throw PsiException('findSymbols($bufferId) failed: $e');
     }
   }
 }
