@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/project/file_tree_actions.dart';
 import 'package:freeidea/project/file_tree_widget.dart';
@@ -100,6 +101,9 @@ void main() {
     });
     await tester.pumpWidget(_host(fs));
     await tester.pumpAndSettle();
+
+    // 文件行已用 SVG 图标（非 Material）。
+    expect(find.byType(SvgPicture), findsWidgets);
 
     await tester.tap(find.text('a.txt'), buttons: kSecondaryButton);
     await tester.pumpAndSettle();

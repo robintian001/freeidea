@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/editor/code_editor.dart';
 import 'package:freeidea/editor/editor_tab.dart';
-import 'package:freeidea/project/file_tree_widget.dart' show fileIconFor;
+import 'package:freeidea/project/file_icons.dart';
 
 class EditorArea extends ConsumerWidget {
   const EditorArea({super.key});
@@ -191,11 +191,7 @@ class _TabState extends State<_Tab> {
           ),
           child: Row(
             children: [
-              Icon(
-                fileIconFor(tab.name),
-                size: 16,
-                color: active ? ide.textPrimary : ide.textSecondary,
-              ),
+              fileTypeIcon(tab.name, size: 16),
               const SizedBox(width: 7),
               Text(
                 tab.name,

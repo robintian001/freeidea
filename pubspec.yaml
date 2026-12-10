@@ -35,6 +35,7 @@ dependencies:
   flutter_highlight: ^0.7.0  # 暂缓使用：同上
   flutter_riverpod: ^2.5.1   # 服务图 / DI / 异步 provider
   hooks_riverpod: ^2.5.1     # HookWidget + Riverpod 集成
+  flutter_svg: ^2.0.0        # 文件类型彩色矢量图标（New UI 观感），见 assets/icons/filetypes/
   collection: ^1.18.0        # 工具集合（UnmodifiableListView 等）
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -66,6 +67,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # 文件类型矢量图标（扁平彩色，手绘 New UI 近似）。日后换官方集，直接覆盖本目录同名 SVG 即可。
+  assets:
+    - assets/icons/filetypes/
 
   # JetBrains Mono（IDEA 默认编辑器字体，OFL 开源）。只注册静态 Regular/Medium/Bold/Italic，
   # 与 app/theme.dart 的 IdeFonts.editor='JetBrainsMono' 对应。
