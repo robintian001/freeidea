@@ -66,6 +66,7 @@
 - [x] Settings 对话框壳：左侧条齿轮弹出 New UI 设置窗；编辑器字号真接（editorFontSizeProvider → code_editor 即时重建 style）；主题 Dark/Light 真接（themeModeProvider → MaterialApp.themeMode）
 - [x] light 主题第二套 token：`IdeColors` 常量重构为 `IdePalette extends ThemeExtension`（dark+light），116 处使用点全量迁到 `context.ide`，Settings 主题菜单可即时切换（light 精确色值待 A 轨并排微调）
 - [x] 文件类型 SVG 图标集：`flutter_svg` + `assets/icons/filetypes/`（手绘 New UI 近似：dart/rust/markdown/toml/yaml/json/image/file）；`file_icons.dart` 的 `fileTypeIcon()` 按扩展名映射，文件树 + Tab 接入（目录仍走 Material 随主题染色）；日后可直接覆盖同名 SVG 换官方 file-icons 全集
+- [ ] 借鉴功能台账（仅调研，不实现）：`docs/intellij-feature-reference.md` —— 从 `intellij-community` 源码实地学到的可抄功能清单，按 A 编辑器氛围 / B 标志性交互 / C 需引擎（M5+）分档，含对方出处·我们接入点·成本·体感；下次开工从这里取第一步（首选 A1 方法分隔线 + A2 缩进参考线）
 
 ---
 
