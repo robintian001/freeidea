@@ -44,7 +44,7 @@ class FileTreeWidget extends ConsumerWidget {
   const FileTreeWidget({
     super.key,
     this.rootOverride,
-    this.indentPerLevel = 14,
+    this.indentPerLevel = IdeSpacing.treeIndent,
   });
 
   @override
@@ -79,7 +79,7 @@ class _DirChildren extends ConsumerWidget {
     final asyncNodes = ref.watch(fileTreeProvider(path));
     return asyncNodes.when(
       loading: () => Padding(
-        padding: EdgeInsets.only(left: 24 + depth * indentPerLevel, top: 8),
+        padding: EdgeInsets.only(left: 26 + depth * indentPerLevel, top: 8),
         child: const SizedBox(
           width: 16,
           height: 16,
@@ -87,17 +87,18 @@ class _DirChildren extends ConsumerWidget {
         ),
       ),
       error: (e, _) => Padding(
-        padding: EdgeInsets.only(left: 24 + depth * indentPerLevel, top: 4),
+        padding: EdgeInsets.only(left: 26 + depth * indentPerLevel, top: 4),
         child: Text('$e', style: const TextStyle(color: Colors.redAccent)),
       ),
       data: (nodes) {
         if (nodes.isEmpty) {
           return Padding(
-            padding: EdgeInsets.only(left: 24 + depth * indentPerLevel, top: 4),
+            padding:
+                EdgeInsets.only(left: 26 + depth * indentPerLevel, top: 4),
             child: Text(
               '(empty)',
               style: TextStyle(
-                color: Colors.grey.shade600,
+                color: IdeColors.textFaint,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -147,19 +148,18 @@ class _DirNode extends ConsumerWidget {
       children: [
         InkWell(
           onTap: () => toggle.state = !expanded,
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 4 + depth * indentPerLevel,
-              top: 2,
-              bottom: 2,
-            ),
+          child: SizedBox(
+            height: IdeSpacing.treeRowHeight,
             child: Row(
               children: [
-                Icon(
-                  expanded ? Icons.arrow_right : Icons.arrow_right,
-                  size: 16,
-                  color: expanded ? Colors.white70 : Colors.grey.shade600,
+                SizedBox(width: 4 + depth * indentPerLevel),
+                AnimatedRotation(
+                  turns: expanded ? 0.25 : 0.0,
+                  duration: const Duration(milliseconds: 120),
+                  child: const Icon(Icons.chevron_right,
+                      size: 16, color: IdeColors.textMuted),
                 ),
+                const SizedBox(width: 2),
                 Icon(
                   expanded ? Icons.folder_open : Icons.folder,
                   size: 16,
@@ -168,7 +168,8 @@ class _DirNode extends ConsumerWidget {
                 const SizedBox(width: 6),
                 Text(
                   node.name,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: const TextStyle(
+                      color: IdeColors.textPrimary, fontSize: 13),
                 ),
               ],
             ),
@@ -203,25 +204,27 @@ class _FileNodeRow extends ConsumerWidget {
       // 点击文件：开一个编辑器 Tab（notifier 内部同步 selectedFile，驱动高亮/面包屑）。
       onTap: () => ref.read(editorTabsProvider.notifier).openFile(node.path),
       child: Container(
+        height: IdeSpacing.treeRowHeight,
         color: selected ? IdeColors.selection : null,
-        padding: EdgeInsets.only(
-          left: 4 + depth * indentPerLevel,
-          top: 2,
-          bottom: 2,
-        ),
         child: Row(
           children: [
-            const SizedBox(width: 16), // 占位对齐 arrow
+            SizedBox(width: 4 + depth * indentPerLevel),
+            const SizedBox(width: 16), // 占位对齐 chevron
+            const SizedBox(width: 2),
             Icon(
               fileIconFor(node.name),
-              size: 14,
-              color: Colors.grey.shade500,
+              size: 15,
+              color: selected
+                  ? IdeColors.textOnSelection
+                  : IdeColors.textSecondary,
             ),
             const SizedBox(width: 6),
             Text(
               node.name,
               style: TextStyle(
-                color: selected ? Colors.white : Colors.white70,
+                color: selected
+                    ? IdeColors.textOnSelection
+                    : IdeColors.textSecondary,
                 fontSize: 13,
               ),
             ),
