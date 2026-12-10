@@ -105,6 +105,61 @@ pub fn write_text(path: String, content: String) -> Result<(), String> {
     std::fs::write(p, content.as_bytes()).map_err(|e| format!("write({path}): {e}"))
 }
 
+/// 在 `path` 创建一个空文件。已存在则报错（不覆盖已有内容）。
+///
+/// 项目视图 New File 使用；父目录不存在时自动补建。
+#[frb(sync)]
+pub fn create_file(path: String) -> Result<(), String> {
+    use std::fs::OpenOptions;
+    let p = std::path::Path::new(&path);
+    if let Some(parent) = p.parent() {
+        if !parent.as_os_str().is_empty() && !parent.exists() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("mkdir({}): {e}", parent.display()))?;
+        }
+    }
+    OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(p)
+        .map_err(|e| format!("create_file({path}): {e}"))?;
+    Ok(())
+}
+
+/// 在 `path` 创建一个单层目录。已存在或父目录缺失则报错。
+///
+/// 项目视图 New Folder 使用（目标父目录必然已存在）。
+#[frb(sync)]
+pub fn create_dir(path: String) -> Result<(), String> {
+    std::fs::create_dir(&path).map_err(|e| format!("create_dir({path}): {e}"))
+}
+
+/// 删除文件或目录。目录**递归**删除；符号链接只删链接本身，不跟随目标。
+///
+/// 项目视图 Delete 使用；调用方负责在 UI 层弹确认框。
+#[frb(sync)]
+pub fn delete_path(path: String) -> Result<(), String> {
+    let p = std::path::Path::new(&path);
+    // symlink_metadata 不跟随链接：符号链接的 is_dir() 为 false，走 remove_file。
+    let md = std::fs::symlink_metadata(p).map_err(|e| format!("stat({path}): {e}"))?;
+    if md.is_dir() {
+        std::fs::remove_dir_all(p).map_err(|e| format!("remove_dir_all({path}): {e}"))
+    } else {
+        std::fs::remove_file(p).map_err(|e| format!("remove_file({path}): {e}"))
+    }
+}
+
+/// 重命名 / 移动：`from` → `to`（调用方算好完整新路径，通常同目录改末段）。
+///
+/// 目标已存在则报错，避免静默覆盖。
+#[frb(sync)]
+pub fn rename_path(from: String, to: String) -> Result<(), String> {
+    if std::path::Path::new(&to).exists() {
+        return Err(format!("rename target already exists: {to}"));
+    }
+    std::fs::rename(&from, &to).map_err(|e| format!("rename({from} -> {to}): {e}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -225,5 +280,67 @@ mod tests {
         // 覆盖写。
         write_text(file.clone(), "world".into()).unwrap();
         assert_eq!(read_text_head(file, 100).unwrap(), "world");
+    }
+
+    #[test]
+    fn create_file_makes_empty_file_and_errors_on_existing() {
+        let tmp = TempDir::new().unwrap();
+        let f = p(&tmp, "a/new.txt");
+        create_file(f.clone()).unwrap();
+        assert!(file_exists(f.clone()));
+        assert_eq!(read_text_head(f.clone(), 10).unwrap(), "");
+        // 已存在再建应报错，不覆盖。
+        assert!(create_file(f).is_err(), "create_file on existing must error");
+    }
+
+    #[test]
+    fn create_dir_makes_dir_and_errors_on_existing() {
+        let tmp = TempDir::new().unwrap();
+        let d = p(&tmp, "sub");
+        create_dir(d.clone()).unwrap();
+        assert!(std::path::Path::new(&d).is_dir());
+        assert!(create_dir(d).is_err(), "create_dir on existing must error");
+    }
+
+    #[test]
+    fn delete_removes_file() {
+        let tmp = TempDir::new().unwrap();
+        let f = p(&tmp, "gone.txt");
+        std::fs::write(&f, b"x").unwrap();
+        delete_path(f.clone()).unwrap();
+        assert!(!file_exists(f));
+    }
+
+    #[test]
+    fn delete_removes_dir_recursively() {
+        let tmp = TempDir::new().unwrap();
+        std::fs::create_dir_all(p(&tmp, "tree/inner")).unwrap();
+        std::fs::write(p(&tmp, "tree/inner/a.txt"), b"1").unwrap();
+        std::fs::write(p(&tmp, "tree/b.txt"), b"2").unwrap();
+        delete_path(p(&tmp, "tree")).unwrap();
+        assert!(!std::path::Path::new(&p(&tmp, "tree")).exists());
+    }
+
+    #[test]
+    fn rename_moves_within_dir() {
+        let tmp = TempDir::new().unwrap();
+        let from = p(&tmp, "old.txt");
+        let to = p(&tmp, "new.txt");
+        std::fs::write(&from, b"hi").unwrap();
+        rename_path(from.clone(), to.clone()).unwrap();
+        assert!(!file_exists(from));
+        assert_eq!(read_text_head(to, 10).unwrap(), "hi");
+    }
+
+    #[test]
+    fn rename_errors_when_target_exists() {
+        let tmp = TempDir::new().unwrap();
+        let from = p(&tmp, "a.txt");
+        let to = p(&tmp, "b.txt");
+        std::fs::write(&from, b"a").unwrap();
+        std::fs::write(&to, b"b").unwrap();
+        assert!(rename_path(from.clone(), to.clone()).is_err());
+        // 失败不应破坏源文件。
+        assert!(file_exists(from));
     }
 }

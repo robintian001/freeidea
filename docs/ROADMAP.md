@@ -61,7 +61,7 @@
 - [ ] 并排目测微调：New UI 色值/条高/字距（⏳ 用户周末处理，随时插单，改动仅 token）
 - [x] Find/Replace 基础版：编辑器内查找高亮 + 逐个/全部替换，Edit 菜单 Find.../Replace... 接真（复用 re_editor CodeFindController，Ctrl+F/H/Esc 内置，New UI 自绘栏）
 - [x] Tab 右键菜单：Close / Close Other Tabs / Close Tabs to the Right / Close All Tabs（showMenu 避开主击手势；notifier 新增 closeOthers/closeRight/closeAll）
-- [ ] 项目视图右键菜单：新建文件/目录、删除、重命名（依赖 fs 写/删接口，需扩 `api/fs.rs`）
+- [x] 项目视图右键菜单：新建文件/目录、删除、重命名（扩 `api/fs.rs` create_file/create_dir/delete_path/rename_path + 重跑 codegen；删除弹 New UI 确认框、新建/重命名走输入框；改后 invalidate fileTreeProvider 刷新，命中已开 Tab 自动关）
 - [x] 状态栏交互壳：编码 / 缩进 / 语言 拆为三个可点片段，弹 New UI 下拉（选中更新标签；真实副作用待 M4/M5）
 - [x] Settings 对话框壳：左侧条齿轮弹出 New UI 设置窗；编辑器字号真接（editorFontSizeProvider → code_editor 即时重建 style）；主题 Dark/Light 真接（themeModeProvider → MaterialApp.themeMode）
 - [x] light 主题第二套 token：`IdeColors` 常量重构为 `IdePalette extends ThemeExtension`（dark+light），116 处使用点全量迁到 `context.ide`，Settings 主题菜单可即时切换（light 精确色值待 A 轨并排微调）

@@ -33,6 +33,30 @@ String readTextHead({required String path, required int maxBytes}) =>
 void writeText({required String path, required String content}) =>
     RustLib.instance.api.crateApiFsWriteText(path: path, content: content);
 
+/// 在 `path` 创建一个空文件。已存在则报错（不覆盖已有内容）。
+///
+/// 项目视图 New File 使用；父目录不存在时自动补建。
+void createFile({required String path}) =>
+    RustLib.instance.api.crateApiFsCreateFile(path: path);
+
+/// 在 `path` 创建一个单层目录。已存在或父目录缺失则报错。
+///
+/// 项目视图 New Folder 使用（目标父目录必然已存在）。
+void createDir({required String path}) =>
+    RustLib.instance.api.crateApiFsCreateDir(path: path);
+
+/// 删除文件或目录。目录**递归**删除；符号链接只删链接本身，不跟随目标。
+///
+/// 项目视图 Delete 使用；调用方负责在 UI 层弹确认框。
+void deletePath({required String path}) =>
+    RustLib.instance.api.crateApiFsDeletePath(path: path);
+
+/// 重命名 / 移动：`from` → `to`（调用方算好完整新路径，通常同目录改末段）。
+///
+/// 目标已存在则报错，避免静默覆盖。
+void renamePath({required String from, required String to}) =>
+    RustLib.instance.api.crateApiFsRenamePath(from: from, to: to);
+
 /// 文件/目录节点，供前端 File Tree 懒加载。
 ///
 /// 一个节点表示文件系统里的一项；`is_dir` 为 true 时前端应允许展开，

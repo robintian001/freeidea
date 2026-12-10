@@ -15,6 +15,7 @@ import 'package:freeidea/editor/editor_tab.dart';
 import 'package:freeidea/services/project_service.dart';
 
 import 'file_node.dart';
+import 'file_tree_actions.dart';
 
 /// 按扩展名给文件挑一个近似 JetBrains 文件类型的图标（Tab / 树共用）。
 IconData fileIconFor(String name) {
@@ -93,14 +94,22 @@ class _DirChildren extends ConsumerWidget {
       ),
       data: (nodes) {
         if (nodes.isEmpty) {
-          return Padding(
-            padding:
-                EdgeInsets.only(left: 26 + depth * indentPerLevel, top: 4),
-            child: Text(
-              '(empty)',
-              style: TextStyle(
-                color: ide.textFaint,
-                fontStyle: FontStyle.italic,
+          return GestureDetector(
+            onSecondaryTapDown: (d) => showFileTreeContextMenu(
+              context: context,
+              ref: ref,
+              dirPath: path,
+              position: d.globalPosition,
+            ),
+            child: Padding(
+              padding:
+                  EdgeInsets.only(left: 26 + depth * indentPerLevel, top: 4),
+              child: Text(
+                '(empty)',
+                style: TextStyle(
+                  color: ide.textFaint,
+                  fontStyle: FontStyle.italic,
+                ),
               ),
             ),
           );
@@ -148,32 +157,40 @@ class _DirNode extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: () => toggle.state = !expanded,
-          child: SizedBox(
-            height: IdeSpacing.treeRowHeight,
-            child: Row(
-              children: [
-                SizedBox(width: 4 + depth * indentPerLevel),
-                AnimatedRotation(
-                  turns: expanded ? 0.25 : 0.0,
-                  duration: const Duration(milliseconds: 120),
-                  child: Icon(Icons.chevron_right,
-                      size: 16, color: ide.textMuted),
-                ),
-                const SizedBox(width: 2),
-                Icon(
-                  expanded ? Icons.folder_open : Icons.folder,
-                  size: 16,
-                  color: ide.folder,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  node.name,
-                  style:
-                      TextStyle(color: ide.textPrimary, fontSize: 13),
-                ),
-              ],
+        GestureDetector(
+          onSecondaryTapDown: (d) => showFileTreeContextMenu(
+            context: context,
+            ref: ref,
+            node: node,
+            position: d.globalPosition,
+          ),
+          child: InkWell(
+            onTap: () => toggle.state = !expanded,
+            child: SizedBox(
+              height: IdeSpacing.treeRowHeight,
+              child: Row(
+                children: [
+                  SizedBox(width: 4 + depth * indentPerLevel),
+                  AnimatedRotation(
+                    turns: expanded ? 0.25 : 0.0,
+                    duration: const Duration(milliseconds: 120),
+                    child: Icon(Icons.chevron_right,
+                        size: 16, color: ide.textMuted),
+                  ),
+                  const SizedBox(width: 2),
+                  Icon(
+                    expanded ? Icons.folder_open : Icons.folder,
+                    size: 16,
+                    color: ide.folder,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    node.name,
+                    style:
+                        TextStyle(color: ide.textPrimary, fontSize: 13),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -203,31 +220,39 @@ class _FileNodeRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedFileProvider) == node.path;
     final ide = context.ide;
-    return InkWell(
-      // 点击文件：开一个编辑器 Tab（notifier 内部同步 selectedFile，驱动高亮/面包屑）。
-      onTap: () => ref.read(editorTabsProvider.notifier).openFile(node.path),
-      child: Container(
-        height: IdeSpacing.treeRowHeight,
-        color: selected ? ide.selection : null,
-        child: Row(
-          children: [
-            SizedBox(width: 4 + depth * indentPerLevel),
-            const SizedBox(width: 16), // 占位对齐 chevron
-            const SizedBox(width: 2),
-            Icon(
-              fileIconFor(node.name),
-              size: 15,
-              color: selected ? ide.textOnSelection : ide.textSecondary,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              node.name,
-              style: TextStyle(
+    return GestureDetector(
+      onSecondaryTapDown: (d) => showFileTreeContextMenu(
+        context: context,
+        ref: ref,
+        node: node,
+        position: d.globalPosition,
+      ),
+      child: InkWell(
+        // 点击文件：开一个编辑器 Tab（notifier 内部同步 selectedFile，驱动高亮/面包屑）。
+        onTap: () => ref.read(editorTabsProvider.notifier).openFile(node.path),
+        child: Container(
+          height: IdeSpacing.treeRowHeight,
+          color: selected ? ide.selection : null,
+          child: Row(
+            children: [
+              SizedBox(width: 4 + depth * indentPerLevel),
+              const SizedBox(width: 16), // 占位对齐 chevron
+              const SizedBox(width: 2),
+              Icon(
+                fileIconFor(node.name),
+                size: 15,
                 color: selected ? ide.textOnSelection : ide.textSecondary,
-                fontSize: 13,
               ),
-            ),
-          ],
+              const SizedBox(width: 6),
+              Text(
+                node.name,
+                style: TextStyle(
+                  color: selected ? ide.textOnSelection : ide.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

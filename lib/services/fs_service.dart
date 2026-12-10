@@ -58,6 +58,42 @@ class FsService {
       throw FsException('writeText($path) failed: $e');
     }
   }
+
+  /// 新建空文件（已存在则抛 [FsException]）；项目视图 New File 使用。
+  void newFile(String path) {
+    try {
+      createFile(path: path);
+    } catch (e) {
+      throw FsException('createFile($path) failed: $e');
+    }
+  }
+
+  /// 新建单层目录（已存在则抛 [FsException]）；项目视图 New Folder 使用。
+  void newDir(String path) {
+    try {
+      createDir(path: path);
+    } catch (e) {
+      throw FsException('createDir($path) failed: $e');
+    }
+  }
+
+  /// 删除文件或目录（目录递归）；项目视图 Delete 使用。
+  void delete(String path) {
+    try {
+      deletePath(path: path);
+    } catch (e) {
+      throw FsException('deletePath($path) failed: $e');
+    }
+  }
+
+  /// 重命名 / 移动（目标已存在则抛 [FsException]）；项目视图 Rename 使用。
+  void rename(String from, String to) {
+    try {
+      renamePath(from: from, to: to);
+    } catch (e) {
+      throw FsException('renamePath($from -> $to) failed: $e');
+    }
+  }
 }
 
 final fsServiceProvider = Provider<FsService>((ref) => const FsService());
