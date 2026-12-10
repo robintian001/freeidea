@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Qoder IDE 自动生成物（repo wiki / knowledge 卡片为代码派生的可再生缓存，
+# 机器本地重建即可；经验记忆走 Qoder 账号同步，与 git 无关，故不纳入版本控制）
+.qoder/
