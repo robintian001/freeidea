@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/services/project_service.dart';
 import 'package:freeidea/workbench/tool_window.dart';
 
@@ -21,7 +22,7 @@ class ProjectView extends ConsumerWidget {
       title: 'Project',
       subtitle: rootName,
       child: Container(
-        color: const Color(0xFF2B2B2B),
+        color: IdeColors.background,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

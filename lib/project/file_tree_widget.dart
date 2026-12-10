@@ -10,6 +10,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/services/project_service.dart';
 
 import 'file_node.dart';
@@ -135,7 +136,7 @@ class _DirNode extends ConsumerWidget {
                 Icon(
                   expanded ? Icons.folder_open : Icons.folder,
                   size: 16,
-                  color: const Color(0xFFE8B339),
+                  color: IdeColors.folder,
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -174,7 +175,7 @@ class _FileNodeRow extends ConsumerWidget {
     return InkWell(
       onTap: () => ref.read(selectedFileProvider.notifier).state = node.path,
       child: Container(
-        color: selected ? const Color(0xFF2F6BB3) : null,
+        color: selected ? IdeColors.selection : null,
         padding: EdgeInsets.only(
           left: 4 + depth * indentPerLevel,
           top: 2,

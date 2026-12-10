@@ -4,6 +4,8 @@
 // M2 起会加垂直分栏复用同一 [SplitDivider]。
 import 'package:flutter/material.dart';
 
+import 'package:freeidea/app/theme.dart';
+
 class ResizableSplitRow extends StatefulWidget {
   final Widget left;
   final Widget right;
@@ -59,8 +61,8 @@ class _ResizableSplitRowState extends State<ResizableSplitRow> {
             child: Container(
               width: widget.dividerWidth,
               color: _dragging
-                  ? const Color(0xFF4A88C7)
-                  : const Color(0xFF3C3F41),
+                  ? IdeColors.accent
+                  : IdeColors.panel,
             ),
           ),
         ),

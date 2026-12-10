@@ -1,0 +1,84 @@
+# freeidea CI —— M1 收尾引入的最小门禁。
+# 覆盖 Rust（fmt / clippy / test / deny）与 Flutter（analyze / test）两条静态+单测线。
+# 桌面产物构建（flutter build linux）依赖 GTK / WSLg 等原生环境，暂不进 CI。
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  flutter:
+    name: Flutter (analyze + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+      - name: Install Linux toolchain deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - name: pub get
+        run: flutter pub get
+      - name: analyze
+        run: flutter analyze
+      - name: test
+        run: flutter test
+
+  rust:
+    name: Rust engine (fmt + clippy + test + deny)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: fmt check
+        run: cargo fmt --all -- --check
+      - name: clippy (warnings are errors)
+        run: cargo clippy --all-targets -- -D warnings
+      - name: test
+        run: cargo test --all-targets
+      - name: install cargo-deny
+        run: cargo install --locked cargo-deny
+      - name: cargo deny check
+        run: cargo deny check
+
+  frb-codegen-sync:
+    name: frb generated bindings are in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          channel: stable
+          cache: true
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - run: flutter pub get
+      - name: install flutter_rust_bridge_codegen
+        run: cargo install flutter_rust_bridge_codegen --version 2.13.1 --locked
+      # 重新生成后，若 rust/src/frb_generated.rs 或 lib/src/rust/** 与提交不一致则 fail。
+      # 落实 AGENTS.md 硬约定："改了 rust/src/api/** 必须重跑 codegen 并提交生成物"。
+      - name: regenerate bindings
+        run: flutter_rust_bridge_codegen generate
+      - name: check diff
+        run: |
+          if ! git diff --quiet -- rust/src/frb_generated.rs lib/src/rust; then
+            echo "::error::frb 生成物与手写 API 不一致，请本地跑 flutter_rust_bridge_codegen generate 并提交 lib/src/rust/** 与 rust/src/frb_generated.rs 的 diff"
+            git diff --stat -- rust/src/frb_generated.rs lib/src/rust
+            exit 1
+          fi

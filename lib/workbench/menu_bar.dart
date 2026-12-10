@@ -6,6 +6,8 @@
 // M2 会把每一项替换为 PopupMenuButton + [ActionRegistry] 派发的 Action。
 import 'package:flutter/material.dart';
 
+import 'package:freeidea/app/theme.dart';
+
 class TopMenuBar extends StatelessWidget implements PreferredSizeWidget {
   const TopMenuBar({super.key});
 
@@ -30,7 +32,7 @@ class TopMenuBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFF3C3F41),
+      color: IdeColors.panel,
       height: 30,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.centerLeft,

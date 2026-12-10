@@ -18,7 +18,10 @@ pub enum IdeError {
 
 impl IdeError {
     pub fn wrap(context: impl Into<String>, reason: impl std::fmt::Display) -> Self {
-        Self::Wrapped { context: context.into(), reason: reason.to_string() }
+        Self::Wrapped {
+            context: context.into(),
+            reason: reason.to_string(),
+        }
     }
 }
 

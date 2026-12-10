@@ -18,11 +18,14 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
-
+    - .widget_preview/**
     - rust_builder/cargokit/**
+    # fixtures/ 是测试输入用的样例工程（故意含 print/脏代码），不是本项目源码，不参与分析。
+    - fixtures/**
   errors:
-    # M1 刻意使用 package:flutter/material.dart（而非 material_ui 建议的替代品），
-    # 参见架构文档 "依赖变更清单" 中关于 material_ui 的说明。
+    # 本地 Flutter SDK 是 material_ui 的 fork，它在 SDK 层给 package:flutter/material.dart
+    # 加了 @Deprecated（提示改用 material_ui）。freeidea 刻意直接使用 flutter/material，
+    # 故全局忽略该 nudge；测试里 widget 视图尺寸 API 的 deprecated 同理被此规则覆盖。
     deprecated_member_use: ignore
     deprecated_member_use_from_same_package: ignore
 linter:

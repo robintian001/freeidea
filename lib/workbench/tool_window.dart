@@ -3,6 +3,8 @@
 // 目前 Project / Terminal 使用。未来 Run/Debug、VCS、Structure 复用同一壳。
 import 'package:flutter/material.dart';
 
+import 'package:freeidea/app/theme.dart';
+
 class ToolWindow extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -24,7 +26,7 @@ class ToolWindow extends StatelessWidget {
       children: [
         Container(
           height: 28,
-          color: const Color(0xFF313335),
+          color: IdeColors.header,
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             children: [

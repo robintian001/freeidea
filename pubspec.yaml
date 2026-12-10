@@ -30,7 +30,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
   re_editor: ^0.10.0         # 代码编辑器基础框架（M2 全面接入）；0.8.0 与 Flutter 3.50 的 TextInputClient.onFocusReceived 不兼容
   highlight: ^0.7.0          # 暂缓使用：M4 会切换到 Rust tree-sitter
   flutter_highlight: ^0.7.0  # 暂缓使用：同上

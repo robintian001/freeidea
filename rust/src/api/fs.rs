@@ -22,8 +22,7 @@ pub struct FileNode {
 /// - 单个条目读权限失败时跳过而不中断整个目录
 #[frb(sync)]
 pub fn read_dir_once(path: String) -> Result<Vec<FileNode>, String> {
-    let entries = std::fs::read_dir(&path)
-        .map_err(|e| format!("read_dir({path}): {e}"))?;
+    let entries = std::fs::read_dir(&path).map_err(|e| format!("read_dir({path}): {e}"))?;
 
     let mut dirs: Vec<FileNode> = Vec::new();
     let mut files: Vec<FileNode> = Vec::new();
@@ -64,9 +63,7 @@ pub fn read_dir_once(path: String) -> Result<Vec<FileNode>, String> {
         }
     }
 
-    let cmp = |a: &FileNode, b: &FileNode| {
-        a.name.to_lowercase().cmp(&b.name.to_lowercase())
-    };
+    let cmp = |a: &FileNode, b: &FileNode| a.name.to_lowercase().cmp(&b.name.to_lowercase());
     dirs.sort_by(cmp);
     files.sort_by(cmp);
     dirs.extend(files);
@@ -86,8 +83,7 @@ pub fn file_exists(path: String) -> bool {
 pub fn read_text_head(path: String, max_bytes: u32) -> Result<String, String> {
     use std::io::Read;
     let cap = (max_bytes as usize).min(1024 * 1024); // 硬上限 1MB，防误用
-    let mut f =
-        std::fs::File::open(&path).map_err(|e| format!("open({path}): {e}"))?;
+    let mut f = std::fs::File::open(&path).map_err(|e| format!("open({path}): {e}"))?;
     let mut buf = vec![0u8; cap];
     let n = f.read(&mut buf).map_err(|e| format!("read: {e}"))?;
     buf.truncate(n);
@@ -173,6 +169,32 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         std::fs::write(p(&tmp, "big.bin"), vec![b'x'; 2 * 1024 * 1024]).unwrap();
         let s = read_text_head(p(&tmp, "big.bin"), 10 * 1024 * 1024).unwrap();
-        assert_eq!(s.len(), 1024 * 1024, "should cap to 1MB even if request is larger");
+        assert_eq!(
+            s.len(),
+            1024 * 1024,
+            "should cap to 1MB even if request is larger"
+        );
+    }
+
+    /// 对真实磁盘布局（fixtures/hello-dart）验证忽略规则。
+    /// 路径相对 crate 根（rust/）拼绝对路径，不依赖测试进程 CWD。
+    #[test]
+    fn read_dir_once_filters_ignored_in_real_fixture() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../fixtures/hello-dart");
+        if !root.is_dir() {
+            // fixture 未就位时跳过而非失败，避免 clone 不完整直接红。
+            eprintln!("skip: fixture not found at {}", root.display());
+            return;
+        }
+        let nodes = read_dir_once(root.to_string_lossy().into_owned()).unwrap();
+        let names: Vec<&str> = nodes.iter().map(|n| n.name.as_str()).collect();
+        assert!(names.contains(&"lib"), "lib should be present: {names:?}");
+        assert!(names.contains(&"pubspec.yaml"));
+        assert!(!names.contains(&".git"), ".git must be filtered");
+        assert!(!names.contains(&"target"), "target must be filtered");
+        assert!(
+            !names.contains(&".dart_tool"),
+            ".dart_tool must be filtered"
+        );
     }
 }

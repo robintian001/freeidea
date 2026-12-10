@@ -18,7 +18,7 @@ pub const IGNORED: &[&str] = &[
 
 /// 判断给定 basename 是否命中忽略规则。
 pub fn is_ignored(name: &str) -> bool {
-    IGNORED.iter().any(|&i| i == name)
+    IGNORED.contains(&name)
 }
 
 #[cfg(test)]

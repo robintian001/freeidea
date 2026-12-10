@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/project/file_node.dart';
 
 import 'code_editor.dart';
@@ -18,7 +19,7 @@ class EditorArea extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedFileProvider);
     return Container(
-      color: const Color(0xFF2B2B2B),
+      color: IdeColors.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -66,7 +67,7 @@ class _TabBar extends StatelessWidget {
     final name = selectedPath?.split(RegExp(r'[/\\]')).last;
     return Container(
       height: 32,
-      color: const Color(0xFF313335),
+      color: IdeColors.header,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.centerLeft,
       child: name == null
@@ -79,7 +80,7 @@ class _TabBar extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 4),
-                  color: const Color(0xFF2B2B2B),
+                  color: IdeColors.background,
                   child: Text(
                     name,
                     style: const TextStyle(

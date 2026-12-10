@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/project/file_node.dart';
 
 class StatusBar extends ConsumerWidget {
@@ -16,7 +17,7 @@ class StatusBar extends ConsumerWidget {
     final language = _languageOf(selected);
     return Container(
       height: 25,
-      color: const Color(0xFF3C3F41),
+      color: IdeColors.panel,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

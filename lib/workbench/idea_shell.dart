@@ -5,6 +5,7 @@
 // 是纯 UI 状态、不涉及服务；未来接入 ToolWindow 全局布局时再迁移到 provider。
 import 'package:flutter/material.dart';
 
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/editor/editor_area.dart';
 import 'package:freeidea/project/project_view.dart';
 
@@ -28,7 +29,7 @@ class _IdeaShellState extends State<IdeaShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF2B2B2B),
+      backgroundColor: IdeColors.background,
       body: Column(
         children: [
           const TopMenuBar(),
@@ -58,12 +59,12 @@ class _IdeaShellState extends State<IdeaShell> {
     return SizedBox(
       height: 150,
       child: Container(
-        color: const Color(0xFF2B2B2B),
+        color: IdeColors.background,
         child: Column(
           children: [
             Container(
               height: 28,
-              color: const Color(0xFF313335),
+              color: IdeColors.header,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               alignment: Alignment.centerLeft,
               child: Row(
@@ -137,7 +138,7 @@ class _ProjectToggle extends StatelessWidget {
       onTap: onToggle,
       child: Container(
         width: 22,
-        color: const Color(0xFF313335),
+        color: IdeColors.header,
         alignment: Alignment.center,
         child: RotatedBox(
           quarterTurns: 3,

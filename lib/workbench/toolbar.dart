@@ -3,6 +3,8 @@
 // M1 保留按钮 + tooltip 但不接动作；M7 会接入 [RunConfig]，M6 会接入 [Vcs]。
 import 'package:flutter/material.dart';
 
+import 'package:freeidea/app/theme.dart';
+
 class Toolbar extends StatelessWidget {
   const Toolbar({super.key});
 
@@ -10,7 +12,7 @@ class Toolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 40,
-      color: const Color(0xFF3C3F41),
+      color: IdeColors.panel,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [

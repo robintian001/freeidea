@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/services/project_service.dart';
 import 'package:freeidea/project/file_node.dart';
 
@@ -18,7 +19,7 @@ class Breadcrumb extends ConsumerWidget {
     final segments = _computeSegments(root, selected);
     return Container(
       height: 30,
-      color: const Color(0xFF313335),
+      color: IdeColors.header,
       padding: const EdgeInsets.symmetric(horizontal: 8),
       alignment: Alignment.centerLeft,
       child: Text.rich(
