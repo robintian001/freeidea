@@ -18,11 +18,12 @@ class ProjectView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final root = ref.watch(projectRootProvider);
     final rootName = _basename(root);
+    final ide = context.ide;
     return ToolWindow(
       title: 'Project',
       subtitle: rootName,
       child: Container(
-        color: IdeColors.background,
+        color: ide.background,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -30,9 +31,9 @@ class ProjectView extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(10, 8, 8, 4),
               child: Text(
                 rootName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w600,
-                  color: IdeColors.textPrimary,
+                  color: ide.textPrimary,
                   fontSize: 13,
                 ),
               ),

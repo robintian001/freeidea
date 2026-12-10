@@ -77,6 +77,7 @@ class _DirChildren extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncNodes = ref.watch(fileTreeProvider(path));
+    final ide = context.ide;
     return asyncNodes.when(
       loading: () => Padding(
         padding: EdgeInsets.only(left: 26 + depth * indentPerLevel, top: 8),
@@ -98,7 +99,7 @@ class _DirChildren extends ConsumerWidget {
             child: Text(
               '(empty)',
               style: TextStyle(
-                color: IdeColors.textFaint,
+                color: ide.textFaint,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -142,6 +143,7 @@ class _DirNode extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final expanded = ref.watch(dirExpandedProvider(node.path));
     final toggle = ref.read(dirExpandedProvider(node.path).notifier);
+    final ide = context.ide;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,20 +158,20 @@ class _DirNode extends ConsumerWidget {
                 AnimatedRotation(
                   turns: expanded ? 0.25 : 0.0,
                   duration: const Duration(milliseconds: 120),
-                  child: const Icon(Icons.chevron_right,
-                      size: 16, color: IdeColors.textMuted),
+                  child: Icon(Icons.chevron_right,
+                      size: 16, color: ide.textMuted),
                 ),
                 const SizedBox(width: 2),
                 Icon(
                   expanded ? Icons.folder_open : Icons.folder,
                   size: 16,
-                  color: IdeColors.folder,
+                  color: ide.folder,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   node.name,
-                  style: const TextStyle(
-                      color: IdeColors.textPrimary, fontSize: 13),
+                  style:
+                      TextStyle(color: ide.textPrimary, fontSize: 13),
                 ),
               ],
             ),
@@ -200,12 +202,13 @@ class _FileNodeRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedFileProvider) == node.path;
+    final ide = context.ide;
     return InkWell(
       // 点击文件：开一个编辑器 Tab（notifier 内部同步 selectedFile，驱动高亮/面包屑）。
       onTap: () => ref.read(editorTabsProvider.notifier).openFile(node.path),
       child: Container(
         height: IdeSpacing.treeRowHeight,
-        color: selected ? IdeColors.selection : null,
+        color: selected ? ide.selection : null,
         child: Row(
           children: [
             SizedBox(width: 4 + depth * indentPerLevel),
@@ -214,17 +217,13 @@ class _FileNodeRow extends ConsumerWidget {
             Icon(
               fileIconFor(node.name),
               size: 15,
-              color: selected
-                  ? IdeColors.textOnSelection
-                  : IdeColors.textSecondary,
+              color: selected ? ide.textOnSelection : ide.textSecondary,
             ),
             const SizedBox(width: 6),
             Text(
               node.name,
               style: TextStyle(
-                color: selected
-                    ? IdeColors.textOnSelection
-                    : IdeColors.textSecondary,
+                color: selected ? ide.textOnSelection : ide.textSecondary,
                 fontSize: 13,
               ),
             ),

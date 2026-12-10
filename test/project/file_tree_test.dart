@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freeidea/app/theme.dart';
 import 'package:freeidea/project/file_tree_widget.dart';
 import 'package:freeidea/services/fs_service.dart';
 
@@ -33,13 +34,16 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [fsServiceProvider.overrideWithValue(_BigDirFs(80))],
-        child: const Directionality(
-          textDirection: TextDirection.ltr,
-          child: Material(
-            child: SizedBox(
-              width: 250,
-              height: 300,
-              child: FileTreeWidget(rootOverride: '/x'),
+        child: Theme(
+          data: freeideaDarkTheme(),
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: Material(
+              child: SizedBox(
+                width: 250,
+                height: 300,
+                child: FileTreeWidget(rootOverride: '/x'),
+              ),
             ),
           ),
         ),
