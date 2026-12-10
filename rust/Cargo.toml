@@ -12,6 +12,10 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "fs"] 
 thiserror = "1"
 ropey = "1"
 portable-pty = "0.8"          # M3 集成终端：跨平台 PTY（起 shell）
+tree-sitter = "0.26"          # M4 PSI/语法高亮：解析引擎（core，支持 LanguageFn）
+streaming-iterator = "0.1"    # tree-sitter 0.26 的 QueryCursor::matches 需 StreamingIterator 遍历
+tree-sitter-rust = "0.24"     # M4：Rust grammar（LANGUAGE 经 tree-sitter-language 导出）
+tree-sitter-dart = "0.3"      # M4：Dart grammar
 
 [dev-dependencies]
 tempfile = "3"
